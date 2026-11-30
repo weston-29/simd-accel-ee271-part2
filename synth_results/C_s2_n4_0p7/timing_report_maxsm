@@ -1,0 +1,74 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 12:59:42 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[3].u_processing_element/mult_x_9/clk_r_REG260_S1
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[3].u_processing_element/add_x_13/clk_r_REG1037_S1
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  g_pe[3].u_processing_element/mult_x_9/clk_r_REG260_S1/CK (DFF_X2)
+                                                        0.0000 #   0.0000 r
+  g_pe[3].u_processing_element/mult_x_9/clk_r_REG260_S1/Q (DFF_X2)
+                                                        0.1331     0.1331 r
+  g_pe[3].u_processing_element/U1156/ZN (XNOR2_X1)      0.0547     0.1878 f
+  g_pe[3].u_processing_element/U3739/ZN (OR2_X4)        0.0858     0.2736 f
+  g_pe[3].u_processing_element/U3878/ZN (OAI22_X1)      0.0719     0.3455 r
+  g_pe[3].u_processing_element/U3899/S (FA_X1)          0.1190     0.4645 f
+  g_pe[3].u_processing_element/U3939/S (FA_X1)          0.1328     0.5973 r
+  g_pe[3].u_processing_element/U81/ZN (AND2_X2)         0.0461     0.6434 r
+  g_pe[3].u_processing_element/U3937/ZN (AOI21_X1)      0.0284     0.6718 f
+  g_pe[3].u_processing_element/U363/ZN (OAI21_X1)       0.0581     0.7299 r
+  g_pe[3].u_processing_element/U3944/ZN (AOI21_X1)      0.0410     0.7709 f
+  g_pe[3].u_processing_element/U3946/ZN (OAI21_X1)      0.0649     0.8357 r
+  g_pe[3].u_processing_element/U3950/ZN (AOI21_X1)      0.0368     0.8726 f
+  g_pe[3].u_processing_element/U1248/ZN (OAI21_X1)      0.0550     0.9276 r
+  g_pe[3].u_processing_element/U3955/ZN (AOI21_X1)      0.0338     0.9614 f
+  g_pe[3].u_processing_element/U3960/ZN (OAI21_X1)      0.0484     1.0097 r
+  g_pe[3].u_processing_element/U4373/ZN (AOI21_X1)      0.0371     1.0468 f
+  g_pe[3].u_processing_element/U4381/ZN (OAI21_X1)      0.0625     1.1093 r
+  g_pe[3].u_processing_element/U82/Z (BUF_X2)           0.0452     1.1546 r
+  g_pe[3].u_processing_element/U4654/ZN (AOI21_X1)      0.0306     1.1851 f
+  g_pe[3].u_processing_element/U1188/ZN (XNOR2_X1)      0.0537     1.2389 f
+  g_pe[3].u_processing_element/U124/Z (MUX2_X1)         0.0635     1.3024 f
+  g_pe[3].u_processing_element/U4657/Z (MUX2_X1)        0.0638     1.3662 f
+  g_pe[3].u_processing_element/add_x_13/clk_r_REG1037_S1/D (DFFR_X1)
+                                                        0.0069     1.3731 f
+  data arrival time                                                1.3731
+
+  clock clk (rise edge)                                 0.7000     0.7000
+  clock network delay (ideal)                           0.0000     0.7000
+  g_pe[3].u_processing_element/add_x_13/clk_r_REG1037_S1/CK (DFFR_X1)
+                                                        0.0000     0.7000 r
+  library setup time                                   -0.0411     0.6589
+  data required time                                               0.6589
+  --------------------------------------------------------------------------
+  data required time                                               0.6589
+  data arrival time                                               -1.3731
+  --------------------------------------------------------------------------
+  slack (VIOLATED)                                                -0.7142
+
+
+1

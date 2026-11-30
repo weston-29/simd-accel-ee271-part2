@@ -6,6 +6,10 @@ TIMEOUT:=10000000
 VERILOG_DIR=unoptimized_verilog
 OUTPUT_FILE=result.bits
 
+# PE Count (override on the command line, e.g. make int8_test PE_COUNT=64)
+PE_COUNT?=16
+PE_FLAGS=--pe_count $(PE_COUNT)
+
 # Compiler Defines
 CC=ivd-cc
 MG=ivd-mg
@@ -35,17 +39,17 @@ int8_test:
 	mkdir -p $(SOFTWARE_DIR)
 	cd $(SOFTWARE_DIR) && $(MG) 1024 1024 -5 5 --out $(MATRIX) --seed     0
 	cd $(SOFTWARE_DIR) && $(MG) 1024    1 -5 5 --out $(VECTOR) --seed 12345
-	cd $(SOFTWARE_DIR) && $(CC) $(MATRIX) $(VECTOR) INT8 --out_mem0 $(MEM0_CONFIG) --out_mem1 $(MEM1_CONFIG) --out_asm $(ASM_FILE)
-	cd $(SOFTWARE_DIR) && $(AS) $(ASM_FILE) --out $(INSTRUCTIONS)
+	cd $(SOFTWARE_DIR) && $(CC) $(PE_FLAGS) $(MATRIX) $(VECTOR) INT8 --out_mem0 $(MEM0_CONFIG) --out_mem1 $(MEM1_CONFIG) --out_asm $(ASM_FILE)
+	cd $(SOFTWARE_DIR) && $(AS) $(PE_FLAGS) $(ASM_FILE) --out $(INSTRUCTIONS)
 
 	@# Compiling Hardware
-	$(VG) --out ./testbench/defines.sv
+	$(VG) $(PE_FLAGS) --out ./testbench/defines.sv
 	sed 's/VERILOG_DIR/$(VERILOG_DIR)/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
 	$(VCS) $(VCS_FLAGS) -f ./testbench/tb_top_tmp.f -top tb_top
 	rm ./testbench/tb_top_tmp.f
 
 	@# Running Software Sim
-	$(SIM) --instruction_bits ./$(SOFTWARE_DIR)/$(INSTRUCTIONS) --mem0_bits ./$(SOFTWARE_DIR)/$(MEM0_CONFIG) --mem1_bits ./$(SOFTWARE_DIR)/$(MEM1_CONFIG)
+	$(SIM) $(PE_FLAGS) --instruction_bits ./$(SOFTWARE_DIR)/$(INSTRUCTIONS) --mem0_bits ./$(SOFTWARE_DIR)/$(MEM0_CONFIG) --mem1_bits ./$(SOFTWARE_DIR)/$(MEM1_CONFIG)
 
 	@# Running Hardware Sim
 	export num_insts=$$( echo $$(( $$(wc -l < ./software/mat_mul.asm) + 1 )) ); \
@@ -60,17 +64,17 @@ int16_test:
 	mkdir -p $(SOFTWARE_DIR)
 	cd $(SOFTWARE_DIR) && $(MG) 512 512 -5 5 --out $(MATRIX) --seed     0
 	cd $(SOFTWARE_DIR) && $(MG) 512   1 -5 5 --out $(VECTOR) --seed 12345
-	cd $(SOFTWARE_DIR) && $(CC) $(MATRIX) $(VECTOR) INT16 --out_mem0 $(MEM0_CONFIG) --out_mem1 $(MEM1_CONFIG) --out_asm $(ASM_FILE)
-	cd $(SOFTWARE_DIR) && $(AS) $(ASM_FILE) --out $(INSTRUCTIONS)
+	cd $(SOFTWARE_DIR) && $(CC) $(PE_FLAGS) $(MATRIX) $(VECTOR) INT16 --out_mem0 $(MEM0_CONFIG) --out_mem1 $(MEM1_CONFIG) --out_asm $(ASM_FILE)
+	cd $(SOFTWARE_DIR) && $(AS) $(PE_FLAGS) $(ASM_FILE) --out $(INSTRUCTIONS)
 
 	@# Compiling Hardware
-	$(VG) --out ./testbench/defines.sv
+	$(VG) $(PE_FLAGS) --out ./testbench/defines.sv
 	sed 's/VERILOG_DIR/$(VERILOG_DIR)/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
 	$(VCS) $(VCS_FLAGS) -f ./testbench/tb_top_tmp.f -top tb_top
 	rm ./testbench/tb_top_tmp.f
 
 	@# Running Software Sim
-	$(SIM) --instruction_bits ./$(SOFTWARE_DIR)/$(INSTRUCTIONS) --mem0_bits ./$(SOFTWARE_DIR)/$(MEM0_CONFIG) --mem1_bits ./$(SOFTWARE_DIR)/$(MEM1_CONFIG)
+	$(SIM) $(PE_FLAGS) --instruction_bits ./$(SOFTWARE_DIR)/$(INSTRUCTIONS) --mem0_bits ./$(SOFTWARE_DIR)/$(MEM0_CONFIG) --mem1_bits ./$(SOFTWARE_DIR)/$(MEM1_CONFIG)
 
 	@# Running Hardware Sim
 	export num_insts=$$( echo $$(( $$(wc -l < ./software/mat_mul.asm) + 1 )) ); \
@@ -85,17 +89,17 @@ int32_test:
 	mkdir -p $(SOFTWARE_DIR)
 	cd $(SOFTWARE_DIR) && $(MG) 256 256 -5 5 --out $(MATRIX) --seed     0
 	cd $(SOFTWARE_DIR) && $(MG) 256   1 -5 5 --out $(VECTOR) --seed 12345
-	cd $(SOFTWARE_DIR) && $(CC) $(MATRIX) $(VECTOR) INT32 --out_mem0 $(MEM0_CONFIG) --out_mem1 $(MEM1_CONFIG) --out_asm $(ASM_FILE)
-	cd $(SOFTWARE_DIR) && $(AS) $(ASM_FILE) --out $(INSTRUCTIONS)
+	cd $(SOFTWARE_DIR) && $(CC) $(PE_FLAGS) $(MATRIX) $(VECTOR) INT32 --out_mem0 $(MEM0_CONFIG) --out_mem1 $(MEM1_CONFIG) --out_asm $(ASM_FILE)
+	cd $(SOFTWARE_DIR) && $(AS) $(PE_FLAGS) $(ASM_FILE) --out $(INSTRUCTIONS)
 
 	@# Compiling Hardware
-	$(VG) --out ./testbench/defines.sv
+	$(VG) $(PE_FLAGS) --out ./testbench/defines.sv
 	sed 's/VERILOG_DIR/$(VERILOG_DIR)/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
 	$(VCS) $(VCS_FLAGS) -f ./testbench/tb_top_tmp.f -top tb_top
 	rm ./testbench/tb_top_tmp.f
 
 	@# Running Software Sim
-	$(SIM) --instruction_bits ./$(SOFTWARE_DIR)/$(INSTRUCTIONS) --mem0_bits ./$(SOFTWARE_DIR)/$(MEM0_CONFIG) --mem1_bits ./$(SOFTWARE_DIR)/$(MEM1_CONFIG)
+	$(SIM) $(PE_FLAGS) --instruction_bits ./$(SOFTWARE_DIR)/$(INSTRUCTIONS) --mem0_bits ./$(SOFTWARE_DIR)/$(MEM0_CONFIG) --mem1_bits ./$(SOFTWARE_DIR)/$(MEM1_CONFIG)
 
 	@# Running Hardware Sim
 	export num_insts=$$( echo $$(( $$(wc -l < ./software/mat_mul.asm) + 1 )) ); \

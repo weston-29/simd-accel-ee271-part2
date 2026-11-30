@@ -1,4 +1,4 @@
-      `include "defines.sv"
+`include "defines.sv"
 
 module buffer (
     // Clock and Reset
@@ -109,9 +109,37 @@ module buffer (
     // ---------------------------------------------------------------
     // _handle_write():
     //   self._mem2[a_offset] = self._mem2_input_port
+    //
+    // top.sv puts PE_PIPE_STAGES register stages in front of the PEs, so a
+    // PE result reaches output_data PE_PIPE_STAGES cycles later than the
+    // WRITE instruction that stores it. The MEM2 write enable and address are
+    // therefore delayed by the same number of cycles. READs are not delayed.
+    //   !! PE_PIPE_STAGES must equal the localparam of the same name in top.sv.
+    // MEM2 has its own delayed address register, so a delayed WRITE can never
+    // collide with a READ (READs use MEM0/MEM1 and are not delayed), and
+    // back-to-back WRITEs simply occupy consecutive pipeline slots. The design
+    // therefore does not rely on the compiler following each WRITE with a
+    // CLR / memory NOP (which it does).
     // ---------------------------------------------------------------
+    localparam int PE_PIPE_STAGES = 2;
+
+    logic [PE_PIPE_STAGES-1:0]                                write_pipe;
+    logic [`BUF_MEMA_OFFSET_BITWIDTH-1:0]                     write_addr_pipe [PE_PIPE_STAGES];
+
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) write_pipe <= '0;
+        else begin
+            write_pipe[0] <= is_write;
+            for (int s = 1; s < PE_PIPE_STAGES; s++) write_pipe[s] <= write_pipe[s-1];
+        end
+    end
+    always_ff @(posedge clk) begin
+        write_addr_pipe[0] <= buf_inst.mema_offset;
+        for (int s = 1; s < PE_PIPE_STAGES; s++) write_addr_pipe[s] <= write_addr_pipe[s-1];
+    end
+
     logic write_control_n;
-    assign write_control_n = ~is_write;     // active-low: 0 means "write now"
+    assign write_control_n = ~write_pipe[PE_PIPE_STAGES-1];   // active-low: 0 means "write now"
 
     array #(
         .DW(`MEM2_BITWIDTH),
@@ -123,11 +151,10 @@ module buffer (
         .cen('0),
         .wen('0),
         .gwen(write_control_n),
-        .a(buf_inst.mema_offset),           // [a_offset]
-        .d(output_data),                    // _mem2_input_port
-        .q()                                // never read by the buffer
+        .a(write_addr_pipe[PE_PIPE_STAGES-1]),    // [a_offset], delayed
+        .d(output_data),                          // _mem2_input_port
+        .q()                                      // never read by the buffer
     );
-
     // END IMPLEMENTATION
 
 

@@ -1,0 +1,59 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Mon Nov 30 05:47:41 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/westonk/synth_runs/A_s1_n16_2p0/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         1737
+Number of nets:                        124400
+Number of cells:                       112852
+Number of combinational cells:         109232
+Number of sequential cells:              3602
+Number of macros/black boxes:               0
+Number of buf/inv:                      13981
+Number of references:                      55
+
+Combinational area:             143418.422045
+Buf/Inv area:                     8584.618014
+Noncombinational area:           19223.554599
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                162641.976645
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  ------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-   Black-
+                                  Total        Total    national     national    boxes   Design
+--------------------------------  -----------  -------  -----------  ----------  ------  ---------------------
+top                               162641.9766    100.0     685.4820    539.4480  0.0000  top
+g_pe[0].u_processing_element       10330.3761      6.4    8776.1380   1554.2380  0.0000  processing_element_15
+g_pe[10].u_processing_element       9874.7180      6.1    8942.6540    932.0640  0.0000  processing_element_5
+g_pe[11].u_processing_element      10054.2681      6.2    8691.2840   1362.9840  0.0000  processing_element_4
+g_pe[12].u_processing_element      10481.1981      6.4    8937.6000   1543.5980  0.0000  processing_element_3
+g_pe[13].u_processing_element       9890.1460      6.1    9009.9520    880.1940  0.0000  processing_element_2
+g_pe[14].u_processing_element      10214.6661      6.3    8750.8680   1463.7980  0.0000  processing_element_1
+g_pe[15].u_processing_element      10358.8381      6.4    8895.3060   1463.5320  0.0000  processing_element_0
+g_pe[1].u_processing_element       10014.1020      6.2    9098.2640    915.8380  0.0000  processing_element_14
+g_pe[2].u_processing_element       10126.6201      6.2    8716.0220   1410.5980  0.0000  processing_element_13
+g_pe[3].u_processing_element        9857.1620      6.1    8947.1760    909.9860  0.0000  processing_element_12
+g_pe[4].u_processing_element        9982.4480      6.1    9092.4120    890.0360  0.0000  processing_element_11
+g_pe[5].u_processing_element       10047.0861      6.2    8689.6880   1357.3980  0.0000  processing_element_10
+g_pe[6].u_processing_element       10146.3040      6.2    9114.4900   1031.8140  0.0000  processing_element_9
+g_pe[7].u_processing_element        9878.7080      6.1    9003.3020    875.4060  0.0000  processing_element_8
+g_pe[8].u_processing_element       10229.0300      6.3    9087.6240   1141.4060  0.0000  processing_element_7
+g_pe[9].u_processing_element        9931.3760      6.1    8980.1600    951.2160  0.0000  processing_element_6
+--------------------------------  -----------  -------  -----------  ----------  ------  ---------------------
+Total                                                   143418.4220  19223.5546  0.0000
+
+1

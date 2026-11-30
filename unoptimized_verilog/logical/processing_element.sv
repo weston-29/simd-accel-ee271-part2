@@ -30,8 +30,8 @@ module processing_element(
     // PE_OUTPUT_BITWIDTH = 32.
     //
     // Only two registers: the accumulator and the output register. Every
-    // instruction is a single clock cycle with a short combinational path
-    // (one multiply and one add for MAC; nothing deeper for the others).
+    // instruction is a single clock cycle. MAC uses four shared 17x17
+    // multipliers (hardware reuse across modes) and one segmented adder.
 
     // ------------------------------------------------------------------
     // State
@@ -42,62 +42,97 @@ module processing_element(
     assign vector_output = out_q;
 
     // ------------------------------------------------------------------
-    // Products for each mode. vector_input is input A (Data0, the MEM1
-    // broadcast) and matrix_input is input B (Data1, this PE's MEM0 slice).
-    // Operands are declared signed, so each product is the full signed
-    // product (no saturation, no truncation of the product itself).
+    // Mode decode. Same as before: INT8, INT16, and everything else
+    // (INT32, and the unused encoding 3) behaves as INT32.
     // ------------------------------------------------------------------
-    logic [63:0] prod8;     // four  16-bit products, lane k in [16k+15:16k]
-    logic [63:0] prod16;    // two   32-bit products, lane k in [32k+31:32k]
-    logic [63:0] prod32;    // one   64-bit product
-
-    genvar g;
-    generate
-        for (g = 0; g < 4; g++) begin : g_mul8
-            logic signed [7:0]  a, b;
-            logic signed [15:0] p;
-            assign a = vector_input[8*g +: 8];
-            assign b = matrix_input[8*g +: 8];
-            assign p = a * b;
-            assign prod8[16*g +: 16] = p;
-        end
-        for (g = 0; g < 2; g++) begin : g_mul16
-            logic signed [15:0] a, b;
-            logic signed [31:0] p;
-            assign a = vector_input[16*g +: 16];
-            assign b = matrix_input[16*g +: 16];
-            assign p = a * b;
-            assign prod16[32*g +: 32] = p;
-        end
-    endgenerate
-
-    logic signed [31:0] a32, b32;
-    logic signed [63:0] p32;
-    assign a32    = vector_input;
-    assign b32    = matrix_input;
-    assign p32    = a32 * b32;
-    assign prod32 = p32;
+    logic is8, is16, is32;
+    assign is8  = (pe_inst.mode == `MODE_INT8);
+    assign is16 = (pe_inst.mode == `MODE_INT16);
+    assign is32 = ~is8 & ~is16;
 
     // ------------------------------------------------------------------
-    // MAC: accumulate each lane independently (a lane wraps on overflow,
-    // which the course does not test).
+    // Hardware reuse: four signed 17x17 multipliers M0..M3 serve all modes.
+    // vector_input is A (Data0), matrix_input is B (Data1).
+    //
+    // INT32: a = ah*2^16 + al, b = bh*2^16 + bl  (ah, bh signed; al, bl unsigned)
+    //   a*b = ah*bh*2^32 + (ah*bl + al*bh)*2^16 + al*bl
+    //   M0 = al*bl   M1 = ah*bl   M2 = al*bh   M3 = ah*bh
+    //   Unsigned halves are zero-extended to 17 bits, signed halves sign-extended.
+    // INT16: M0 = lane 0 (A[15:0]*B[15:0]), M3 = lane 1 (A[31:16]*B[31:16]),
+    //   both signed. M1 and M2 are not used (their result is masked below).
+    // INT8:  M0 = lane 0, M1 = lane 1, M3 = lane 2, M2 = lane 3, all signed 8x8.
+    //   The lane-to-multiplier mapping is chosen so that M0 and M3 keep their
+    //   low operand byte in every mode (fewer mux bits).
     // ------------------------------------------------------------------
-    logic [63:0] mac_result;
+    logic signed [16:0] ma0, mb0, ma1, mb1, ma2, mb2, ma3, mb3;
+    logic signed [33:0] m0, m1, m2, m3;
+
     always_comb begin
-        case (pe_inst.mode)
-            `MODE_INT8: begin
-                for (int k = 0; k < 4; k++)
-                    mac_result[16*k +: 16] = acc_q[16*k +: 16] + prod8[16*k +: 16];
-            end
-            `MODE_INT16: begin
-                for (int k = 0; k < 2; k++)
-                    mac_result[32*k +: 32] = acc_q[32*k +: 32] + prod16[32*k +: 32];
-            end
-            default: begin
-                mac_result = acc_q + prod32;
-            end
-        endcase
+        // M0: low halves
+        if (is8)       begin ma0 = {{9{vector_input[7]}},  vector_input[7:0]};
+                             mb0 = {{9{matrix_input[7]}},  matrix_input[7:0]};  end
+        else if (is16) begin ma0 = {vector_input[15], vector_input[15:0]};
+                             mb0 = {matrix_input[15], matrix_input[15:0]};      end
+        else           begin ma0 = {1'b0, vector_input[15:0]};
+                             mb0 = {1'b0, matrix_input[15:0]};                  end
+
+        // M1: ah * bl in INT32, lane 1 in INT8
+        if (is8)       begin ma1 = {{9{vector_input[15]}}, vector_input[15:8]};
+                             mb1 = {{9{matrix_input[15]}}, matrix_input[15:8]}; end
+        else           begin ma1 = {vector_input[31], vector_input[31:16]};
+                             mb1 = {1'b0, matrix_input[15:0]};                  end
+
+        // M2: al * bh in INT32, lane 3 in INT8
+        if (is8)       begin ma2 = {{9{vector_input[31]}}, vector_input[31:24]};
+                             mb2 = {{9{matrix_input[31]}}, matrix_input[31:24]}; end
+        else           begin ma2 = {1'b0, vector_input[15:0]};
+                             mb2 = {matrix_input[31], matrix_input[31:16]};     end
+
+        // M3: high halves (INT32, INT16 lane 1), lane 2 in INT8
+        if (is8)       begin ma3 = {{9{vector_input[23]}}, vector_input[23:16]};
+                             mb3 = {{9{matrix_input[23]}}, matrix_input[23:16]}; end
+        else           begin ma3 = {vector_input[31], vector_input[31:16]};
+                             mb3 = {matrix_input[31], matrix_input[31:16]};     end
     end
+
+    assign m0 = ma0 * mb0;
+    assign m1 = ma1 * mb1;
+    assign m2 = ma2 * mb2;
+    assign m3 = ma3 * mb3;
+
+    // ------------------------------------------------------------------
+    // Lane-aligned product word (depends only on the inputs, not on acc_q,
+    // so retiming can move it out of the accumulator loop).
+    //   INT8 : {lane3, lane2, lane1, lane0} = {M2, M3, M1, M0}[15:0] each
+    //   INT16: {lane1, lane0} = {M3[31:0], M0[31:0]}
+    //   INT32: {M3[31:0], M0[31:0]} + (M1 + M2)*2^16   (= full a*b mod 2^64;
+    //          M0 = al*bl is in [0, 2^32), so M0[31:0] is exact)
+    // ------------------------------------------------------------------
+    logic [63:0] prod_base, prod_cross, prod;
+    assign prod_base  = is8 ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
+                            : {m3[31:0], m0[31:0]};
+    assign prod_cross = is32 ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
+    assign prod       = prod_base + prod_cross;
+
+    // ------------------------------------------------------------------
+    // MAC: one shared, lane-segmented 64-bit adder acc_q + prod.
+    // A guard bit is inserted at each lane boundary (bits 16, 32, 48).
+    // In acc_q's copy the guard is 1 to let the carry through, 0 to kill it;
+    // in prod's copy it is always 0. Column sum = guard + carry_in:
+    //   guard 1: carry_out = carry_in (propagate)   guard 0: carry_out = 0 (kill)
+    // Each lane therefore wraps on its own width, exactly like the old
+    // per-mode adders.
+    //   boundary 16, 48: propagate unless INT8      boundary 32: only INT32
+    // ------------------------------------------------------------------
+    logic        g16, g32;
+    logic [66:0] mac_a, mac_b, mac_s;
+    logic [63:0] mac_result;
+    assign g16   = ~is8;
+    assign g32   = is32;
+    assign mac_a = {acc_q[63:48], g16,  acc_q[47:32], g32,  acc_q[31:16], g16,  acc_q[15:0]};
+    assign mac_b = {prod[63:48],  1'b0, prod[47:32],  1'b0, prod[31:16],  1'b0, prod[15:0]};
+    assign mac_s = mac_a + mac_b;
+    assign mac_result = {mac_s[66:51], mac_s[49:34], mac_s[32:17], mac_s[15:0]};
 
     // ------------------------------------------------------------------
     // PASS: sign-extend each lane of input A into its accumulator lane.
@@ -124,6 +159,7 @@ module processing_element(
     // as wide) output lane. The accumulator itself is not modified.
     // ------------------------------------------------------------------
     logic [31:0] out8, out16, out32, out_result;
+    genvar g;
     generate
         for (g = 0; g < 4; g++) begin : g_out8
             pe_out_lane #(.W(16), .OW(8)) u_lane (.x(acc_q[16*g +: 16]), .y(out8[8*g +: 8]));

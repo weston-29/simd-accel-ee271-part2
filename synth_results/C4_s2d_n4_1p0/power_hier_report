@@ -1,0 +1,53 @@
+ 
+****************************************
+Report : power
+        -hier
+        -analysis_effort low
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 15:28:19 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/westonk/synth_runs/C4_s2d_n4_1p0/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+--------------------------------------------------------------------------------
+                                       Switch   Int      Leak     Total
+Hierarchy                              Power    Power    Power    Power    %
+--------------------------------------------------------------------------------
+top                                    1.67e+04 3.00e+04 1.22e+06 4.79e+04 100.0
+  u_buffer/u_matrix_mem (array_DW128_NW65536_AW16)
+                                         48.547    0.000    0.000   48.547   0.1
+  u_buffer/u_vector_mem (array_DW32_NW16384_AW14)
+                                         13.086    0.000    0.000   13.086   0.0
+  u_instruction_memory/u_instruction_memory (array_DW63_NW128_AW7)
+                                          6.465    0.000    0.000    6.465   0.0
+  g_pe[3].u_processing_element (processing_element_0)
+                                       4.08e+03 6.82e+03 2.86e+05 1.12e+04  23.4
+  g_pe[2].u_processing_element (processing_element_1)
+                                       4.06e+03 7.84e+03 3.16e+05 1.22e+04  25.5
+  g_pe[1].u_processing_element (processing_element_2)
+                                       4.10e+03 6.80e+03 2.86e+05 1.12e+04  23.3
+  g_pe[0].u_processing_element (processing_element_3)
+                                       4.19e+03 7.62e+03 3.09e+05 1.21e+04  25.3
+1

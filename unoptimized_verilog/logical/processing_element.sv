@@ -29,11 +29,15 @@ module processing_element(
     // Written for PE_INPUT_BITWIDTH = 32, PE_ACCUMULATION_BITWIDTH = 64,
     // PE_OUTPUT_BITWIDTH = 32.
     //
-    // Pipeline (PPA optimization), PE_LATENCY = PE_IN_STAGES + 1 cycles:
-    //   PE_IN_STAGES input register stages  ->  multiply stage (operand muxes,
-    //   four shared 17x17 multipliers, lane-aligned product word)  ->
-    //   product register  ->  execute stage (segmented accumulate, PASS, OUT,
-    //   RND, CLR) into acc_q / out_q.
+    // Pipeline (PPA optimization), PE_LATENCY = PE_IN_STAGES + 2 cycles:
+    //   PE_IN_STAGES input register stage(s)  ->  stage A (operand muxes and
+    //   the two half-products of each 17x17 multiply)  ->  half-product
+    //   register  ->  stage B (combine halves, lane-aligned product word,
+    //   control pre-decode)  ->  product register  ->  execute stage
+    //   (segmented accumulate, PASS, OUT, RND, CLR) into acc_q / out_q.
+    // The half-product register is placed by hand in the middle of the
+    // multiply because retiming only ever moved registers to the edge of the
+    // multiplier (runs C3 and D).
     // Every instruction moves through the same stages, so the PE behaves
     // exactly like the unpipelined one, PE_LATENCY cycles later.
     //   !! top.sv and buffer.sv must use PE_PIPE_STAGES = PE_LATENCY.
@@ -50,8 +54,8 @@ module processing_element(
 
     assign vector_output = out_q;
 
-    localparam int PE_IN_STAGES = 2;
-    localparam int PE_LATENCY   = PE_IN_STAGES + 1;
+    localparam int PE_IN_STAGES = 1;
+    localparam int PE_LATENCY   = PE_IN_STAGES + 2;
 
     // ------------------------------------------------------------------
     // Input register stages 1..PE_IN_STAGES
@@ -142,10 +146,56 @@ module processing_element(
                              mb3 = {b_m[31], b_m[31:16]};     end
     end
 
-    assign m0 = ma0 * mb0;
-    assign m1 = ma1 * mb1;
-    assign m2 = ma2 * mb2;
-    assign m3 = ma3 * mb3;
+    // ------------------------------------------------------------------
+    // Stage A: two half-products per multiplier. With b = b_hi*2^9 + b_lo
+    // (b_hi = b[16:9] signed, b_lo = b[8:0] unsigned):
+    //   a*b = (a*b_hi)*2^9 + a*b_lo
+    //   ph = a*b_hi : 17x8 signed -> 25 bits    pl = a*b_lo : 17x10 signed -> 27 bits
+    // Each half is a smaller, shallower multiplier; the halves are added in
+    // stage B, after the half-product register.
+    // ------------------------------------------------------------------
+    logic signed [24:0] ph0_a, ph1_a, ph2_a, ph3_a;
+    logic signed [26:0] pl0_a, pl1_a, pl2_a, pl3_a;
+    assign ph0_a = ma0 * $signed(mb0[16:9]);
+    assign ph1_a = ma1 * $signed(mb1[16:9]);
+    assign ph2_a = ma2 * $signed(mb2[16:9]);
+    assign ph3_a = ma3 * $signed(mb3[16:9]);
+    assign pl0_a = ma0 * $signed({1'b0, mb0[8:0]});
+    assign pl1_a = ma1 * $signed({1'b0, mb1[8:0]});
+    assign pl2_a = ma2 * $signed({1'b0, mb2[8:0]});
+    assign pl3_a = ma3 * $signed({1'b0, mb3[8:0]});
+
+    // ------------------------------------------------------------------
+    // Half-product register: the half-products, the instruction, its valid
+    // bit and input A (for PASS) move into stage B together.
+    // ------------------------------------------------------------------
+    logic signed [24:0]            ph0, ph1, ph2, ph3;
+    logic signed [26:0]            pl0, pl1, pl2, pl3;
+    pe_inst_t                      inst_b;
+    logic                          valid_b;
+    logic [`PE_INPUT_BITWIDTH-1:0] a_b;
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == 1'b0) valid_b <= 1'b0;
+        else               valid_b <= valid_m;
+    end
+    always_ff @(posedge clk) begin
+        {ph0, ph1, ph2, ph3} <= {ph0_a, ph1_a, ph2_a, ph3_a};
+        {pl0, pl1, pl2, pl3} <= {pl0_a, pl1_a, pl2_a, pl3_a};
+        inst_b <= inst_m;
+        a_b    <= a_m;
+    end
+
+    // Stage B: full 34-bit products (exact: |a*b| < 2^32 fits in 34 signed bits)
+    assign m0 = {ph0, 9'd0} + {{7{pl0[26]}}, pl0};
+    assign m1 = {ph1, 9'd0} + {{7{pl1[26]}}, pl1};
+    assign m2 = {ph2, 9'd0} + {{7{pl2[26]}}, pl2};
+    assign m3 = {ph3, 9'd0} + {{7{pl3[26]}}, pl3};
+
+    logic is8_b, is16_b, is32_b;     // stage B
+    assign is8_b  = (inst_b.mode == `MODE_INT8);
+    assign is16_b = (inst_b.mode == `MODE_INT16);
+    assign is32_b = ~is8_b & ~is16_b;
 
     // ------------------------------------------------------------------
     // Lane-aligned product word (depends only on the inputs, not on acc_q,
@@ -156,13 +206,13 @@ module processing_element(
     //          M0 = al*bl is in [0, 2^32), so M0[31:0] is exact)
     // ------------------------------------------------------------------
     logic [63:0] prod_base, prod_cross, prod;
-    assign prod_base  = is8_m ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
+    assign prod_base  = is8_b ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
                             : {m3[31:0], m0[31:0]};
-    assign prod_cross = is32_m ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
+    assign prod_cross = is32_b ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
     assign prod       = prod_base + prod_cross;
 
     // ------------------------------------------------------------------
-    // Control pre-decode (multiply stage). Everything that depends only on
+    // Control pre-decode (stage B). Everything that depends only on
     // the instruction is decoded here and registered with the product, so
     // the execute stage starts from ready-made control signals instead of
     // decoding inside its (critical) cycle.
@@ -177,12 +227,12 @@ module processing_element(
     logic        act_mac_m, act_pass_m, act_out_m, act_clr_m, act_rnd_m;
     logic [30:0] rnd_mhi_m;
     always_comb begin
-        act_rnd_m  = valid_m && (inst_m.opcode == `PE_RND_OPCODE);
-        act_mac_m  = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_MAC_VALUE);
-        act_pass_m = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_PASS_VALUE);
-        act_out_m  = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_OUT_VALUE);
-        act_clr_m  = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_CLR_VALUE);
-        rnd_mhi_m  = ~({31{1'b1}} << inst_m.value);
+        act_rnd_m  = valid_b && (inst_b.opcode == `PE_RND_OPCODE);
+        act_mac_m  = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_MAC_VALUE);
+        act_pass_m = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_PASS_VALUE);
+        act_out_m  = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_OUT_VALUE);
+        act_clr_m  = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_CLR_VALUE);
+        rnd_mhi_m  = ~({31{1'b1}} << inst_b.value);
     end
 
     // ------------------------------------------------------------------
@@ -205,13 +255,13 @@ module processing_element(
                            {act_mac_m, act_pass_m, act_out_m, act_clr_m, act_rnd_m};
     end
     always_ff @(posedge clk) begin
-        is8        <= is8_m;
-        is16       <= is16_m;
-        is32       <= is32_m;
-        rnd_s      <= inst_m.value;
+        is8        <= is8_b;
+        is16       <= is16_b;
+        is32       <= is32_b;
+        rnd_s      <= inst_b.value;
         rnd_mhi    <= rnd_mhi_m;
-        rnd_s_ge16 <= inst_m.value[4];        // s >= 16: INT8 lanes round to 0
-        a_e        <= a_m;
+        rnd_s_ge16 <= inst_b.value[4];        // s >= 16: INT8 lanes round to 0
+        a_e        <= a_b;
         prod_q     <= prod;
     end
 

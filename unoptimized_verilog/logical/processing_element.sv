@@ -162,28 +162,58 @@ module processing_element(
     assign prod       = prod_base + prod_cross;
 
     // ------------------------------------------------------------------
-    // Product register: the instruction, its valid bit, input A (for PASS)
-    // and the lane-aligned product move into the execute stage together.
+    // Control pre-decode (multiply stage). Everything that depends only on
+    // the instruction is decoded here and registered with the product, so
+    // the execute stage starts from ready-made control signals instead of
+    // decoding inside its (critical) cycle.
+    //   act_*  : valid AND "this instruction is X" (mutually exclusive)
+    //            RND is the only instruction identified by the OPCODE
+    //            field; all others have opcode 0 and are identified by the
+    //            VALUE field (RND and NOP share the number 1 in different
+    //            fields, so the opcode is checked first).
+    //   rnd_mhi: ones below bit s (s = shift amount, 0..31), used by RND to
+    //            find the round bit and the sticky bits without a shifter.
     // ------------------------------------------------------------------
-    pe_inst_t                      inst_e;
-    logic                          valid_e;
+    logic        act_mac_m, act_pass_m, act_out_m, act_clr_m, act_rnd_m;
+    logic [30:0] rnd_mhi_m;
+    always_comb begin
+        act_rnd_m  = valid_m && (inst_m.opcode == `PE_RND_OPCODE);
+        act_mac_m  = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_MAC_VALUE);
+        act_pass_m = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_PASS_VALUE);
+        act_out_m  = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_OUT_VALUE);
+        act_clr_m  = valid_m && (inst_m.opcode == `PE_MAC_OPCODE) && (inst_m.value == `PE_CLR_VALUE);
+        rnd_mhi_m  = ~({31{1'b1}} << inst_m.value);
+    end
+
+    // ------------------------------------------------------------------
+    // Product register: the decoded control, input A (for PASS), the shift
+    // amount and the lane-aligned product move into the execute stage
+    // together. The act_* bits play the role of the valid bit, so they are
+    // reset; the data registers are not.
+    // ------------------------------------------------------------------
+    logic                          act_mac, act_pass, act_out, act_clr, act_rnd;
+    logic                          is8, is16, is32;      // execute-stage mode, one-hot
+    logic [4:0]                    rnd_s;
+    logic [30:0]                   rnd_mhi;
+    logic                          rnd_s_ge16;
     logic [`PE_INPUT_BITWIDTH-1:0] a_e;
     logic [63:0]                   prod_q;
 
     always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == 1'b0) valid_e <= 1'b0;
-        else               valid_e <= valid_m;
+        if (rst_n == 1'b0) {act_mac, act_pass, act_out, act_clr, act_rnd} <= '0;
+        else               {act_mac, act_pass, act_out, act_clr, act_rnd} <=
+                           {act_mac_m, act_pass_m, act_out_m, act_clr_m, act_rnd_m};
     end
     always_ff @(posedge clk) begin
-        inst_e <= inst_m;
-        a_e    <= a_m;
-        prod_q <= prod;
+        is8        <= is8_m;
+        is16       <= is16_m;
+        is32       <= is32_m;
+        rnd_s      <= inst_m.value;
+        rnd_mhi    <= rnd_mhi_m;
+        rnd_s_ge16 <= inst_m.value[4];        // s >= 16: INT8 lanes round to 0
+        a_e        <= a_m;
+        prod_q     <= prod;
     end
-
-    logic is8, is16, is32;           // execute stage
-    assign is8  = (inst_e.mode == `MODE_INT8);
-    assign is16 = (inst_e.mode == `MODE_INT16);
-    assign is32 = ~is8 & ~is16;
 
     // ------------------------------------------------------------------
     // MAC: one shared, lane-segmented 64-bit adder acc_q + prod.
@@ -210,19 +240,15 @@ module processing_element(
     // ------------------------------------------------------------------
     logic [63:0] pass_result;
     always_comb begin
-        case (inst_e.mode)
-            `MODE_INT8: begin
-                for (int k = 0; k < 4; k++)
-                    pass_result[16*k +: 16] = {{8{a_e[8*k+7]}}, a_e[8*k +: 8]};
-            end
-            `MODE_INT16: begin
-                for (int k = 0; k < 2; k++)
-                    pass_result[32*k +: 32] = {{16{a_e[16*k+15]}}, a_e[16*k +: 16]};
-            end
-            default: begin
-                pass_result = {{32{a_e[31]}}, a_e};
-            end
-        endcase
+        if (is8) begin
+            for (int k = 0; k < 4; k++)
+                pass_result[16*k +: 16] = {{8{a_e[8*k+7]}}, a_e[8*k +: 8]};
+        end else if (is16) begin
+            for (int k = 0; k < 2; k++)
+                pass_result[32*k +: 32] = {{16{a_e[16*k+15]}}, a_e[16*k +: 16]};
+        end else begin
+            pass_result = {{32{a_e[31]}}, a_e};
+        end
     end
 
     // ------------------------------------------------------------------
@@ -242,60 +268,52 @@ module processing_element(
     pe_out_lane #(.W(64), .OW(32)) u_out32 (.x(acc_q), .y(out32));
 
     always_comb begin
-        case (inst_e.mode)
-            `MODE_INT8:  out_result = out8;
-            `MODE_INT16: out_result = out16;
-            default:     out_result = out32;
-        endcase
+        if (is8)       out_result = out8;
+        else if (is16) out_result = out16;
+        else           out_result = out32;
     end
 
     // ------------------------------------------------------------------
     // RND: divide each accumulator lane by 2**value, round to nearest,
-    // ties to even. The shift amount is the 5-bit value field.
+    // ties to even. The shift amount is the 5-bit value field; its masks
+    // were pre-decoded in the multiply stage (rnd_mhi = ones below bit s).
     // ------------------------------------------------------------------
     logic [63:0] rnd8, rnd16, rnd32, rnd_result;
     generate
         for (g = 0; g < 4; g++) begin : g_rnd8
-            pe_rnd_lane #(.W(16)) u_lane (.x(acc_q[16*g +: 16]), .s(inst_e.value), .y(rnd8[16*g +: 16]));
+            pe_rnd_lane #(.W(16)) u_lane (.x(acc_q[16*g +: 16]), .s(rnd_s), .mhi(rnd_mhi[15:0]),
+                                          .zero(rnd_s_ge16), .y(rnd8[16*g +: 16]));
         end
         for (g = 0; g < 2; g++) begin : g_rnd16
-            pe_rnd_lane #(.W(32)) u_lane (.x(acc_q[32*g +: 32]), .s(inst_e.value), .y(rnd16[32*g +: 32]));
+            pe_rnd_lane #(.W(32)) u_lane (.x(acc_q[32*g +: 32]), .s(rnd_s), .mhi({1'b0, rnd_mhi}),
+                                          .zero(1'b0), .y(rnd16[32*g +: 32]));
         end
     endgenerate
-    pe_rnd_lane #(.W(64)) u_rnd32 (.x(acc_q), .s(inst_e.value), .y(rnd32));
+    pe_rnd_lane #(.W(64)) u_rnd32 (.x(acc_q), .s(rnd_s), .mhi({33'd0, rnd_mhi}),
+                                   .zero(1'b0), .y(rnd32));
 
     always_comb begin
-        case (inst_e.mode)
-            `MODE_INT8:  rnd_result = rnd8;
-            `MODE_INT16: rnd_result = rnd16;
-            default:     rnd_result = rnd32;
-        endcase
+        if (is8)       rnd_result = rnd8;
+        else if (is16) rnd_result = rnd16;
+        else           rnd_result = rnd32;
     end
 
     // ------------------------------------------------------------------
-    // Instruction decode. RND is the only instruction identified by the
-    // OPCODE field. All others have opcode 0 and are identified by the
-    // VALUE field. (RND and NOP share the number 1, but in different
-    // fields, so the opcode is checked first.)
+    // Execute. act_* were decoded one stage earlier (see "Control
+    // pre-decode"); at most one is set. NOP and undefined encodings set
+    // none of them, so the state is held, as is everything when the
+    // instruction was not valid.
     // ------------------------------------------------------------------
     always_comb begin
         acc_d = acc_q;
         out_d = out_q;
-        if (valid_e) begin
-            if (inst_e.opcode == `PE_RND_OPCODE) begin
-                acc_d = rnd_result;
-            end else if (inst_e.opcode == `PE_MAC_OPCODE) begin
-                case (inst_e.value)
-                    `PE_MAC_VALUE:  acc_d = mac_result;
-                    `PE_PASS_VALUE: acc_d = pass_result;
-                    `PE_OUT_VALUE:  out_d = out_result;
-                    `PE_CLR_VALUE: begin
-                        acc_d = '0;
-                        out_d = '0;
-                    end
-                    default: ;      // NOP, or any undefined value: hold state
-                endcase
-            end
+        if (act_rnd)  acc_d = rnd_result;
+        if (act_mac)  acc_d = mac_result;
+        if (act_pass) acc_d = pass_result;
+        if (act_out)  out_d = out_result;
+        if (act_clr) begin
+            acc_d = '0;
+            out_d = '0;
         end
     end
 
@@ -344,31 +362,36 @@ endmodule
 
 
 // Divide one signed W-bit lane by 2**s, rounding to nearest, ties to even.
-//   floor = x >>> s
+//   floor     = x >>> s
 //   round bit = bit (s-1) of x        (the first bit shifted out)
 //   sticky    = OR of bits [s-2:0]    (everything below it)
 //   increment = round & (sticky | floor[0])
-// For s >= W the true quotient lies in [-0.5, 0.5), which rounds to 0.
+// mhi = ones below bit s (pre-decoded from s), so
+//   ones below bit s-1 = mhi >> 1      and    one-hot bit s-1 = mhi & ~(mhi >> 1)
+// Both are 0 when s = 0, which gives round = sticky = 0 (no rounding).
+// zero = 1 when s >= W: the true quotient lies in [-0.5, 0.5), which rounds to 0.
 module pe_rnd_lane #(
     parameter int W = 16
 ) (
     input  logic [W-1:0] x,
     input  logic [4:0]   s,
+    input  logic [W-1:0] mhi,
+    input  logic         zero,
     output logic [W-1:0] y
 );
     logic signed [W-1:0] q;
-    logic [W-1:0]        shifted, below_mask;
+    logic [W-1:0]        below_mask, round_sel;
     logic                round_bit, sticky, inc;
 
     always_comb begin
         q          = $signed(x) >>> s;
-        shifted    = x >> (s - 5'd1);                         // only used when s != 0
-        round_bit  = (s == 5'd0) ? 1'b0 : shifted[0];
-        below_mask = ~({W{1'b1}} << (s - 5'd1));              // ones below bit s-1
-        sticky     = (s == 5'd0) ? 1'b0 : (|(x & below_mask));
+        below_mask = mhi >> 1;                     // ones below bit s-1
+        round_sel  = mhi & ~below_mask;            // one-hot at bit s-1
+        round_bit  = |(x & round_sel);
+        sticky     = |(x & below_mask);
         inc        = round_bit & (sticky | q[0]);
 
-        if ({27'd0, s} >= W) y = '0;
-        else        y = q + {{(W-1){1'b0}}, inc};
+        if (zero) y = '0;
+        else      y = q + {{(W-1){1'b0}}, inc};
     end
 endmodule

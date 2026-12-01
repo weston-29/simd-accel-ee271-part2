@@ -1,0 +1,30 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 08:31:30 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/westonk/synth_runs/D_s2b_n64_1p5/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         6921
+Number of nets:                        508078
+Number of cells:                       457900
+Number of combinational cells:         427955
+Number of sequential cells:             29877
+Number of macros/black boxes:               0
+Number of buf/inv:                      49444
+Number of references:                      98
+
+Combinational area:             558746.831896
+Buf/Inv area:                    28355.600115
+Noncombinational area:          141710.167262
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                700456.999158
+Total area:                 undefined
+1

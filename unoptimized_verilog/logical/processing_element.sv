@@ -29,9 +29,18 @@ module processing_element(
     // Written for PE_INPUT_BITWIDTH = 32, PE_ACCUMULATION_BITWIDTH = 64,
     // PE_OUTPUT_BITWIDTH = 32.
     //
-    // Only two registers: the accumulator and the output register. Every
-    // instruction is a single clock cycle. MAC uses four shared 17x17
-    // multipliers (hardware reuse across modes) and one segmented adder.
+    // Pipeline (PPA optimization), PE_LATENCY = PE_IN_STAGES + 1 cycles:
+    //   PE_IN_STAGES input register stages  ->  multiply stage (operand muxes,
+    //   four shared 17x17 multipliers, lane-aligned product word)  ->
+    //   product register  ->  execute stage (segmented accumulate, PASS, OUT,
+    //   RND, CLR) into acc_q / out_q.
+    // Every instruction moves through the same stages, so the PE behaves
+    // exactly like the unpipelined one, PE_LATENCY cycles later.
+    //   !! top.sv and buffer.sv must use PE_PIPE_STAGES = PE_LATENCY.
+    // The registers are inside the PE so compile_ultra -retime can rebalance
+    // them within this module, whether or not the PE stays a separate level
+    // of hierarchy. Data registers have no reset (ignored while their valid
+    // bit is 0); valid bits, acc_q and out_q are reset.
 
     // ------------------------------------------------------------------
     // State
@@ -41,14 +50,52 @@ module processing_element(
 
     assign vector_output = out_q;
 
+    localparam int PE_IN_STAGES = 2;
+    localparam int PE_LATENCY   = PE_IN_STAGES + 1;
+
+    // ------------------------------------------------------------------
+    // Input register stages 1..PE_IN_STAGES
+    // ------------------------------------------------------------------
+    pe_inst_t                      in_inst [1:PE_IN_STAGES];
+    logic [PE_IN_STAGES:1]         in_valid;
+    logic [`PE_INPUT_BITWIDTH-1:0] in_a    [1:PE_IN_STAGES];
+    logic [`PE_INPUT_BITWIDTH-1:0] in_b    [1:PE_IN_STAGES];
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == 1'b0) in_valid <= '0;
+        else begin
+            in_valid[1] <= pe_inst_valid;
+            for (int k = 2; k <= PE_IN_STAGES; k++) in_valid[k] <= in_valid[k-1];
+        end
+    end
+    always_ff @(posedge clk) begin
+        in_inst[1] <= pe_inst;
+        in_a[1]    <= vector_input;
+        in_b[1]    <= matrix_input;
+        for (int k = 2; k <= PE_IN_STAGES; k++) begin
+            in_inst[k] <= in_inst[k-1];
+            in_a[k]    <= in_a[k-1];
+            in_b[k]    <= in_b[k-1];
+        end
+    end
+
+    // Multiply-stage view of the instruction and operands
+    pe_inst_t                      inst_m;
+    logic                          valid_m;
+    logic [`PE_INPUT_BITWIDTH-1:0] a_m, b_m;    // a = vector (Data0), b = matrix (Data1)
+    assign inst_m  = in_inst[PE_IN_STAGES];
+    assign valid_m = in_valid[PE_IN_STAGES];
+    assign a_m     = in_a[PE_IN_STAGES];
+    assign b_m     = in_b[PE_IN_STAGES];
+
     // ------------------------------------------------------------------
     // Mode decode. Same as before: INT8, INT16, and everything else
     // (INT32, and the unused encoding 3) behaves as INT32.
     // ------------------------------------------------------------------
-    logic is8, is16, is32;
-    assign is8  = (pe_inst.mode == `MODE_INT8);
-    assign is16 = (pe_inst.mode == `MODE_INT16);
-    assign is32 = ~is8 & ~is16;
+    logic is8_m, is16_m, is32_m;     // multiply stage
+    assign is8_m  = (inst_m.mode == `MODE_INT8);
+    assign is16_m = (inst_m.mode == `MODE_INT16);
+    assign is32_m = ~is8_m & ~is16_m;
 
     // ------------------------------------------------------------------
     // Hardware reuse: four signed 17x17 multipliers M0..M3 serve all modes.
@@ -69,30 +116,30 @@ module processing_element(
 
     always_comb begin
         // M0: low halves
-        if (is8)       begin ma0 = {{9{vector_input[7]}},  vector_input[7:0]};
-                             mb0 = {{9{matrix_input[7]}},  matrix_input[7:0]};  end
-        else if (is16) begin ma0 = {vector_input[15], vector_input[15:0]};
-                             mb0 = {matrix_input[15], matrix_input[15:0]};      end
-        else           begin ma0 = {1'b0, vector_input[15:0]};
-                             mb0 = {1'b0, matrix_input[15:0]};                  end
+        if (is8_m)       begin ma0 = {{9{a_m[7]}},  a_m[7:0]};
+                             mb0 = {{9{b_m[7]}},  b_m[7:0]};  end
+        else if (is16_m) begin ma0 = {a_m[15], a_m[15:0]};
+                             mb0 = {b_m[15], b_m[15:0]};      end
+        else           begin ma0 = {1'b0, a_m[15:0]};
+                             mb0 = {1'b0, b_m[15:0]};                  end
 
         // M1: ah * bl in INT32, lane 1 in INT8
-        if (is8)       begin ma1 = {{9{vector_input[15]}}, vector_input[15:8]};
-                             mb1 = {{9{matrix_input[15]}}, matrix_input[15:8]}; end
-        else           begin ma1 = {vector_input[31], vector_input[31:16]};
-                             mb1 = {1'b0, matrix_input[15:0]};                  end
+        if (is8_m)       begin ma1 = {{9{a_m[15]}}, a_m[15:8]};
+                             mb1 = {{9{b_m[15]}}, b_m[15:8]}; end
+        else           begin ma1 = {a_m[31], a_m[31:16]};
+                             mb1 = {1'b0, b_m[15:0]};                  end
 
         // M2: al * bh in INT32, lane 3 in INT8
-        if (is8)       begin ma2 = {{9{vector_input[31]}}, vector_input[31:24]};
-                             mb2 = {{9{matrix_input[31]}}, matrix_input[31:24]}; end
-        else           begin ma2 = {1'b0, vector_input[15:0]};
-                             mb2 = {matrix_input[31], matrix_input[31:16]};     end
+        if (is8_m)       begin ma2 = {{9{a_m[31]}}, a_m[31:24]};
+                             mb2 = {{9{b_m[31]}}, b_m[31:24]}; end
+        else           begin ma2 = {1'b0, a_m[15:0]};
+                             mb2 = {b_m[31], b_m[31:16]};     end
 
         // M3: high halves (INT32, INT16 lane 1), lane 2 in INT8
-        if (is8)       begin ma3 = {{9{vector_input[23]}}, vector_input[23:16]};
-                             mb3 = {{9{matrix_input[23]}}, matrix_input[23:16]}; end
-        else           begin ma3 = {vector_input[31], vector_input[31:16]};
-                             mb3 = {matrix_input[31], matrix_input[31:16]};     end
+        if (is8_m)       begin ma3 = {{9{a_m[23]}}, a_m[23:16]};
+                             mb3 = {{9{b_m[23]}}, b_m[23:16]}; end
+        else           begin ma3 = {a_m[31], a_m[31:16]};
+                             mb3 = {b_m[31], b_m[31:16]};     end
     end
 
     assign m0 = ma0 * mb0;
@@ -109,10 +156,34 @@ module processing_element(
     //          M0 = al*bl is in [0, 2^32), so M0[31:0] is exact)
     // ------------------------------------------------------------------
     logic [63:0] prod_base, prod_cross, prod;
-    assign prod_base  = is8 ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
+    assign prod_base  = is8_m ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
                             : {m3[31:0], m0[31:0]};
-    assign prod_cross = is32 ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
+    assign prod_cross = is32_m ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
     assign prod       = prod_base + prod_cross;
+
+    // ------------------------------------------------------------------
+    // Product register: the instruction, its valid bit, input A (for PASS)
+    // and the lane-aligned product move into the execute stage together.
+    // ------------------------------------------------------------------
+    pe_inst_t                      inst_e;
+    logic                          valid_e;
+    logic [`PE_INPUT_BITWIDTH-1:0] a_e;
+    logic [63:0]                   prod_q;
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == 1'b0) valid_e <= 1'b0;
+        else               valid_e <= valid_m;
+    end
+    always_ff @(posedge clk) begin
+        inst_e <= inst_m;
+        a_e    <= a_m;
+        prod_q <= prod;
+    end
+
+    logic is8, is16, is32;           // execute stage
+    assign is8  = (inst_e.mode == `MODE_INT8);
+    assign is16 = (inst_e.mode == `MODE_INT16);
+    assign is32 = ~is8 & ~is16;
 
     // ------------------------------------------------------------------
     // MAC: one shared, lane-segmented 64-bit adder acc_q + prod.
@@ -130,7 +201,7 @@ module processing_element(
     assign g16   = ~is8;
     assign g32   = is32;
     assign mac_a = {acc_q[63:48], g16,  acc_q[47:32], g32,  acc_q[31:16], g16,  acc_q[15:0]};
-    assign mac_b = {prod[63:48],  1'b0, prod[47:32],  1'b0, prod[31:16],  1'b0, prod[15:0]};
+    assign mac_b = {prod_q[63:48], 1'b0, prod_q[47:32], 1'b0, prod_q[31:16], 1'b0, prod_q[15:0]};
     assign mac_s = mac_a + mac_b;
     assign mac_result = {mac_s[66:51], mac_s[49:34], mac_s[32:17], mac_s[15:0]};
 
@@ -139,17 +210,17 @@ module processing_element(
     // ------------------------------------------------------------------
     logic [63:0] pass_result;
     always_comb begin
-        case (pe_inst.mode)
+        case (inst_e.mode)
             `MODE_INT8: begin
                 for (int k = 0; k < 4; k++)
-                    pass_result[16*k +: 16] = {{8{vector_input[8*k+7]}}, vector_input[8*k +: 8]};
+                    pass_result[16*k +: 16] = {{8{a_e[8*k+7]}}, a_e[8*k +: 8]};
             end
             `MODE_INT16: begin
                 for (int k = 0; k < 2; k++)
-                    pass_result[32*k +: 32] = {{16{vector_input[16*k+15]}}, vector_input[16*k +: 16]};
+                    pass_result[32*k +: 32] = {{16{a_e[16*k+15]}}, a_e[16*k +: 16]};
             end
             default: begin
-                pass_result = {{32{vector_input[31]}}, vector_input};
+                pass_result = {{32{a_e[31]}}, a_e};
             end
         endcase
     end
@@ -171,7 +242,7 @@ module processing_element(
     pe_out_lane #(.W(64), .OW(32)) u_out32 (.x(acc_q), .y(out32));
 
     always_comb begin
-        case (pe_inst.mode)
+        case (inst_e.mode)
             `MODE_INT8:  out_result = out8;
             `MODE_INT16: out_result = out16;
             default:     out_result = out32;
@@ -185,16 +256,16 @@ module processing_element(
     logic [63:0] rnd8, rnd16, rnd32, rnd_result;
     generate
         for (g = 0; g < 4; g++) begin : g_rnd8
-            pe_rnd_lane #(.W(16)) u_lane (.x(acc_q[16*g +: 16]), .s(pe_inst.value), .y(rnd8[16*g +: 16]));
+            pe_rnd_lane #(.W(16)) u_lane (.x(acc_q[16*g +: 16]), .s(inst_e.value), .y(rnd8[16*g +: 16]));
         end
         for (g = 0; g < 2; g++) begin : g_rnd16
-            pe_rnd_lane #(.W(32)) u_lane (.x(acc_q[32*g +: 32]), .s(pe_inst.value), .y(rnd16[32*g +: 32]));
+            pe_rnd_lane #(.W(32)) u_lane (.x(acc_q[32*g +: 32]), .s(inst_e.value), .y(rnd16[32*g +: 32]));
         end
     endgenerate
-    pe_rnd_lane #(.W(64)) u_rnd32 (.x(acc_q), .s(pe_inst.value), .y(rnd32));
+    pe_rnd_lane #(.W(64)) u_rnd32 (.x(acc_q), .s(inst_e.value), .y(rnd32));
 
     always_comb begin
-        case (pe_inst.mode)
+        case (inst_e.mode)
             `MODE_INT8:  rnd_result = rnd8;
             `MODE_INT16: rnd_result = rnd16;
             default:     rnd_result = rnd32;
@@ -210,11 +281,11 @@ module processing_element(
     always_comb begin
         acc_d = acc_q;
         out_d = out_q;
-        if (pe_inst_valid) begin
-            if (pe_inst.opcode == `PE_RND_OPCODE) begin
+        if (valid_e) begin
+            if (inst_e.opcode == `PE_RND_OPCODE) begin
                 acc_d = rnd_result;
-            end else if (pe_inst.opcode == `PE_MAC_OPCODE) begin
-                case (pe_inst.value)
+            end else if (inst_e.opcode == `PE_MAC_OPCODE) begin
+                case (inst_e.value)
                     `PE_MAC_VALUE:  acc_d = mac_result;
                     `PE_PASS_VALUE: acc_d = pass_result;
                     `PE_OUT_VALUE:  out_d = out_result;

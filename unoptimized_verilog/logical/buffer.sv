@@ -1,4 +1,4 @@
-`include "defines.sv"
+      `include "defines.sv"
 
 module buffer (
     // Clock and Reset
@@ -110,18 +110,19 @@ module buffer (
     // _handle_write():
     //   self._mem2[a_offset] = self._mem2_input_port
     //
-    // top.sv puts PE_PIPE_STAGES register stages in front of the PEs, so a
+    // The PEs are pipelined (PE_LATENCY in processing_element.sv), so a
     // PE result reaches output_data PE_PIPE_STAGES cycles later than the
     // WRITE instruction that stores it. The MEM2 write enable and address are
     // therefore delayed by the same number of cycles. READs are not delayed.
-    //   !! PE_PIPE_STAGES must equal the localparam of the same name in top.sv.
+    //   !! PE_PIPE_STAGES must equal the localparam of the same name in top.sv
+    //   !! and PE_LATENCY in processing_element.sv.
     // MEM2 has its own delayed address register, so a delayed WRITE can never
     // collide with a READ (READs use MEM0/MEM1 and are not delayed), and
     // back-to-back WRITEs simply occupy consecutive pipeline slots. The design
     // therefore does not rely on the compiler following each WRITE with a
     // CLR / memory NOP (which it does).
     // ---------------------------------------------------------------
-    localparam int PE_PIPE_STAGES = 2;
+    localparam int PE_PIPE_STAGES = 3;
 
     logic [PE_PIPE_STAGES-1:0]                                write_pipe;
     logic [`BUF_MEMA_OFFSET_BITWIDTH-1:0]                     write_addr_pipe [PE_PIPE_STAGES];

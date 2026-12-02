@@ -1,0 +1,76 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Wed Dec  2 01:58:58 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[36].u_processing_element/in_inst_reg[1][mode][0]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[36].u_processing_element/pl0_reg[25]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  g_pe[36].u_processing_element/in_inst_reg[1][mode][0]/CK (DFF_X1)
+                                                        0.0000 #   0.0000 r
+  g_pe[36].u_processing_element/in_inst_reg[1][mode][0]/Q (DFF_X1)
+                                                        0.0818     0.0818 f
+  g_pe[36].u_processing_element/U457/ZN (OR2_X2)        0.0622     0.1440 f
+  g_pe[36].u_processing_element/U75/Z (BUF_X2)          0.0489     0.1928 f
+  g_pe[36].u_processing_element/U1909/ZN (NOR2_X2)      0.0896     0.2824 r
+  g_pe[36].u_processing_element/U1202/ZN (OR2_X1)       0.0585     0.3409 r
+  g_pe[36].u_processing_element/U956/ZN (XNOR2_X1)      0.0789     0.4198 r
+  g_pe[36].u_processing_element/U236/ZN (OR2_X4)        0.0861     0.5059 r
+  g_pe[36].u_processing_element/U4250/ZN (OAI22_X1)     0.0632     0.5691 f
+  g_pe[36].u_processing_element/U4297/CO (FA_X1)        0.0878     0.6569 f
+  g_pe[36].u_processing_element/U4301/S (FA_X1)         0.1315     0.7884 r
+  g_pe[36].u_processing_element/U4306/S (FA_X1)         0.1125     0.9009 f
+  g_pe[36].u_processing_element/U4314/ZN (NAND2_X1)     0.0430     0.9438 r
+  g_pe[36].u_processing_element/U4315/ZN (INV_X1)       0.0239     0.9678 f
+  g_pe[36].u_processing_element/U4318/ZN (AOI21_X1)     0.0484     1.0161 r
+  g_pe[36].u_processing_element/U4320/ZN (OAI21_X1)     0.0379     1.0540 f
+  g_pe[36].u_processing_element/U362/ZN (AOI21_X1)      0.0581     1.1121 r
+  g_pe[36].u_processing_element/U4324/ZN (OAI21_X1)     0.0379     1.1499 f
+  g_pe[36].u_processing_element/U402/ZN (NAND2_X1)      0.0383     1.1883 r
+  g_pe[36].u_processing_element/U405/ZN (NAND3_X1)      0.0390     1.2273 f
+  g_pe[36].u_processing_element/U319/ZN (NAND2_X1)      0.0294     1.2567 r
+  g_pe[36].u_processing_element/U107/ZN (NAND3_X1)      0.0322     1.2889 f
+  g_pe[36].u_processing_element/U4325/CO (FA_X1)        0.0872     1.3761 f
+  g_pe[36].u_processing_element/U4384/CO (FA_X1)        0.0876     1.4637 f
+  g_pe[36].u_processing_element/U4385/S (FA_X1)         0.1263     1.5899 r
+  g_pe[36].u_processing_element/pl0_reg[25]/D (DFF_X2)
+                                                        0.0072     1.5972 r
+  data arrival time                                                1.5972
+
+  clock clk (rise edge)                                 1.4500     1.4500
+  clock network delay (ideal)                           0.0000     1.4500
+  g_pe[36].u_processing_element/pl0_reg[25]/CK (DFF_X2)
+                                                        0.0000     1.4500 r
+  library setup time                                   -0.0314     1.4186
+  data required time                                               1.4186
+  --------------------------------------------------------------------------
+  data required time                                               1.4186
+  data arrival time                                               -1.5972
+  --------------------------------------------------------------------------
+  slack (VIOLATED)                                                -0.1786
+
+
+1

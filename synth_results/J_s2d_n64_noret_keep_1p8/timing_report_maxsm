@@ -1,0 +1,93 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Wed Dec  2 15:29:37 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[22].u_processing_element/pl2_reg[16]
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[22].u_processing_element/prod_q_reg[61]
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  g_pe[22].u_processing_element/pl2_reg[16]/CK (DFF_X1)
+                                                        0.0000 #   0.0000 r
+  g_pe[22].u_processing_element/pl2_reg[16]/QN (DFF_X1)
+                                                        0.0684     0.0684 r
+  g_pe[22].u_processing_element/U226/ZN (AND2_X1)       0.0551     0.1235 r
+  g_pe[22].u_processing_element/U3020/ZN (OAI21_X1)     0.0318     0.1553 f
+  g_pe[22].u_processing_element/U3021/ZN (AOI21_X1)     0.0659     0.2212 r
+  g_pe[22].u_processing_element/U345/ZN (OAI21_X1)      0.0434     0.2646 f
+  g_pe[22].u_processing_element/U178/ZN (INV_X1)        0.0290     0.2936 r
+  g_pe[22].u_processing_element/U3116/ZN (OAI21_X1)     0.0250     0.3186 f
+  g_pe[22].u_processing_element/U2343/ZN (INV_X1)       0.0368     0.3553 r
+  g_pe[22].u_processing_element/U158/ZN (OAI21_X2)      0.0408     0.3961 f
+  g_pe[22].u_processing_element/U3132/ZN (XNOR2_X1)     0.0587     0.4548 f
+  g_pe[22].u_processing_element/U3136/ZN (NOR2_X1)      0.0450     0.4997 r
+  g_pe[22].u_processing_element/U3280/ZN (OAI21_X1)     0.0280     0.5278 f
+  g_pe[22].u_processing_element/U3281/ZN (AOI21_X1)     0.0611     0.5889 r
+  g_pe[22].u_processing_element/U3287/ZN (OAI21_X1)     0.0317     0.6206 f
+  g_pe[22].u_processing_element/U3288/ZN (AOI21_X1)     0.0604     0.6810 r
+  g_pe[22].u_processing_element/U3292/ZN (OAI21_X1)     0.0345     0.7155 f
+  g_pe[22].u_processing_element/U3296/ZN (AOI21_X1)     0.0482     0.7637 r
+  g_pe[22].u_processing_element/U320/Z (BUF_X1)         0.0393     0.8030 r
+  g_pe[22].u_processing_element/U1683/ZN (XNOR2_X1)     0.0303     0.8334 f
+  g_pe[22].u_processing_element/U262/ZN (AND2_X1)       0.0411     0.8745 f
+  g_pe[22].u_processing_element/U430/ZN (NOR2_X1)       0.0358     0.9103 r
+  g_pe[22].u_processing_element/U3705/ZN (OAI21_X1)     0.0281     0.9384 f
+  g_pe[22].u_processing_element/U3706/ZN (AOI21_X1)     0.0536     0.9920 r
+  g_pe[22].u_processing_element/U3707/ZN (OAI21_X1)     0.0373     1.0293 f
+  g_pe[22].u_processing_element/U3708/ZN (AOI21_X1)     0.0571     1.0864 r
+  g_pe[22].u_processing_element/U3722/ZN (OAI21_X1)     0.0317     1.1181 f
+  g_pe[22].u_processing_element/U1917/ZN (AOI21_X1)     0.0401     1.1582 r
+  g_pe[22].u_processing_element/U3729/ZN (OAI21_X1)     0.0317     1.1899 f
+  g_pe[22].u_processing_element/U3733/ZN (AOI21_X1)     0.0400     1.2300 r
+  g_pe[22].u_processing_element/U3737/ZN (OAI21_X1)     0.0317     1.2617 f
+  g_pe[22].u_processing_element/U2062/ZN (AOI21_X1)     0.0470     1.3087 r
+  g_pe[22].u_processing_element/U3743/ZN (OAI21_X1)     0.0310     1.3397 f
+  g_pe[22].u_processing_element/U2175/ZN (AOI21_X1)     0.0458     1.3855 r
+  g_pe[22].u_processing_element/U3746/ZN (OAI21_X1)     0.0348     1.4203 f
+  g_pe[22].u_processing_element/U3749/CO (FA_X1)        0.0876     1.5079 f
+  g_pe[22].u_processing_element/U1819/ZN (NAND2_X1)     0.0313     1.5392 r
+  g_pe[22].u_processing_element/U1850/ZN (AND2_X1)      0.0404     1.5796 r
+  g_pe[22].u_processing_element/U2061/ZN (OAI21_X1)     0.0274     1.6069 f
+  g_pe[22].u_processing_element/U3748/CO (FA_X1)        0.0875     1.6944 f
+  g_pe[22].u_processing_element/U1531/Z (BUF_X1)        0.0401     1.7345 f
+  g_pe[22].u_processing_element/U2190/S (FA_X1)         0.1233     1.8578 r
+  g_pe[22].u_processing_element/prod_q_reg[61]/D (DFF_X2)
+                                                        0.0072     1.8650 r
+  data arrival time                                                1.8650
+
+  clock clk (rise edge)                                 1.8000     1.8000
+  clock network delay (ideal)                           0.0000     1.8000
+  g_pe[22].u_processing_element/prod_q_reg[61]/CK (DFF_X2)
+                                                        0.0000     1.8000 r
+  library setup time                                   -0.0314     1.7686
+  data required time                                               1.7686
+  --------------------------------------------------------------------------
+  data required time                                               1.7686
+  data arrival time                                               -1.8650
+  --------------------------------------------------------------------------
+  slack (VIOLATED)                                                -0.0964
+
+
+1

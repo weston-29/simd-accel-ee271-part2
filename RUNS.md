@@ -1,0 +1,14 @@
+# Synthesis run log
+Add a line BEFORE starting a run (status: running); fill in results when it finishes.
+
+| Run | Owner | Design | PEs | Target (ns) | Status | Slack | Area (um^2) | Switch+Leak (mW) | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| A  | Weston | Stage 1  | 16 | 2.0  | done | -0.562 | 162,642 | 23.23 | |
+| B  | Weston | Stage 1  | 4  | 0.5  | done | -1.735 | 42,896  |       | timing probe |
+| C  | Weston | Stage 2  | 4  | 0.7  | done | -0.714 | 50,073  |       | timing probe |
+| C2 | Weston | Stage 2b | 4  | 0.9  | done | -0.307 | 52,003  |       | |
+| C3 | Weston | Stage 2c | 4  | 1.0  | done | -0.330 | 49,142  |       | |
+| C4 | Weston | Stage 2d | 4  | 1.0  | done | -0.162 | 54,445  | 17.92 | |
+| D  | Weston | Stage 2b | 64 | 1.5  | done | -0.066 | 700,457 |       | |
+| E  | Weston | Stage 2c | 64 | 1.65 | done | -0.560 | 654,768 |       | retiming failed |
+| K1 | Kai | Stage 2d + RND merge + one-hot execute | 4 | 1.0 | done | -0.084 | 52,916 | 18.79 | vs C4: ~7% better FoM score; branch kai/rnd-merge |

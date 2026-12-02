@@ -58,50 +58,6 @@ module processing_element(
     localparam int PE_LATENCY   = PE_IN_STAGES + 2;
 
     // ------------------------------------------------------------------
-    // Input register stages 1..PE_IN_STAGES
-    // ------------------------------------------------------------------
-    pe_inst_t                      in_inst [1:PE_IN_STAGES];
-    logic [PE_IN_STAGES:1]         in_valid;
-    logic [`PE_INPUT_BITWIDTH-1:0] in_a    [1:PE_IN_STAGES];
-    logic [`PE_INPUT_BITWIDTH-1:0] in_b    [1:PE_IN_STAGES];
-
-    always_ff @(posedge clk, negedge rst_n) begin
-        if (rst_n == 1'b0) in_valid <= '0;
-        else begin
-            in_valid[1] <= pe_inst_valid;
-            for (int k = 2; k <= PE_IN_STAGES; k++) in_valid[k] <= in_valid[k-1];
-        end
-    end
-    always_ff @(posedge clk) begin
-        in_inst[1] <= pe_inst;
-        in_a[1]    <= vector_input;
-        in_b[1]    <= matrix_input;
-        for (int k = 2; k <= PE_IN_STAGES; k++) begin
-            in_inst[k] <= in_inst[k-1];
-            in_a[k]    <= in_a[k-1];
-            in_b[k]    <= in_b[k-1];
-        end
-    end
-
-    // Multiply-stage view of the instruction and operands
-    pe_inst_t                      inst_m;
-    logic                          valid_m;
-    logic [`PE_INPUT_BITWIDTH-1:0] a_m, b_m;    // a = vector (Data0), b = matrix (Data1)
-    assign inst_m  = in_inst[PE_IN_STAGES];
-    assign valid_m = in_valid[PE_IN_STAGES];
-    assign a_m     = in_a[PE_IN_STAGES];
-    assign b_m     = in_b[PE_IN_STAGES];
-
-    // ------------------------------------------------------------------
-    // Mode decode. Same as before: INT8, INT16, and everything else
-    // (INT32, and the unused encoding 3) behaves as INT32.
-    // ------------------------------------------------------------------
-    logic is8_m, is16_m, is32_m;     // multiply stage
-    assign is8_m  = (inst_m.mode == `MODE_INT8);
-    assign is16_m = (inst_m.mode == `MODE_INT16);
-    assign is32_m = ~is8_m & ~is16_m;
-
-    // ------------------------------------------------------------------
     // Hardware reuse: four signed 17x17 multipliers M0..M3 serve all modes.
     // vector_input is A (Data0), matrix_input is B (Data1).
     //
@@ -114,37 +70,90 @@ module processing_element(
     // INT8:  M0 = lane 0, M1 = lane 1, M3 = lane 2, M2 = lane 3, all signed 8x8.
     //   The lane-to-multiplier mapping is chosen so that M0 and M3 keep their
     //   low operand byte in every mode (fewer mux bits).
+    //
+    // OPERAND PRE-SELECT (timing): the mode-controlled operand muxes run on
+    // the PE's inputs, BEFORE the input register, and the register stores
+    // the eight ready-made 17-bit multiplier operands. Previously the
+    // register stored the raw words and the muxes sat at the start of
+    // stage A, so stage A was: mode register -> mode decode -> mux select
+    // fan-out (136 mux bits) -> mux -> multiply. Without retiming (run I,
+    // 64 PEs) that chain was the critical path at about 1.6 ns. Now stage A
+    // starts directly at the multipliers. The cycle in front of the register
+    // only carries the mode decode and one level of muxing, which is short.
+    // Latency is unchanged (same number of register stages).
     // ------------------------------------------------------------------
-    logic signed [16:0] ma0, mb0, ma1, mb1, ma2, mb2, ma3, mb3;
-    logic signed [33:0] m0, m1, m2, m3;
+    logic is8_in, is16_in;
+    assign is8_in  = (pe_inst.mode == `MODE_INT8);
+    assign is16_in = (pe_inst.mode == `MODE_INT16);
 
+    logic signed [16:0] ma0_in, mb0_in, ma1_in, mb1_in, ma2_in, mb2_in, ma3_in, mb3_in;
     always_comb begin
         // M0: low halves
-        if (is8_m)       begin ma0 = {{9{a_m[7]}},  a_m[7:0]};
-                             mb0 = {{9{b_m[7]}},  b_m[7:0]};  end
-        else if (is16_m) begin ma0 = {a_m[15], a_m[15:0]};
-                             mb0 = {b_m[15], b_m[15:0]};      end
-        else           begin ma0 = {1'b0, a_m[15:0]};
-                             mb0 = {1'b0, b_m[15:0]};                  end
-
+        if (is8_in)       begin ma0_in = {{9{vector_input[7]}},  vector_input[7:0]};
+                                mb0_in = {{9{matrix_input[7]}},  matrix_input[7:0]};  end
+        else if (is16_in) begin ma0_in = {vector_input[15], vector_input[15:0]};
+                                mb0_in = {matrix_input[15], matrix_input[15:0]};      end
+        else              begin ma0_in = {1'b0, vector_input[15:0]};
+                                mb0_in = {1'b0, matrix_input[15:0]};                  end
         // M1: ah * bl in INT32, lane 1 in INT8
-        if (is8_m)       begin ma1 = {{9{a_m[15]}}, a_m[15:8]};
-                             mb1 = {{9{b_m[15]}}, b_m[15:8]}; end
-        else           begin ma1 = {a_m[31], a_m[31:16]};
-                             mb1 = {1'b0, b_m[15:0]};                  end
-
+        if (is8_in)       begin ma1_in = {{9{vector_input[15]}}, vector_input[15:8]};
+                                mb1_in = {{9{matrix_input[15]}}, matrix_input[15:8]}; end
+        else              begin ma1_in = {vector_input[31], vector_input[31:16]};
+                                mb1_in = {1'b0, matrix_input[15:0]};                  end
         // M2: al * bh in INT32, lane 3 in INT8
-        if (is8_m)       begin ma2 = {{9{a_m[31]}}, a_m[31:24]};
-                             mb2 = {{9{b_m[31]}}, b_m[31:24]}; end
-        else           begin ma2 = {1'b0, a_m[15:0]};
-                             mb2 = {b_m[31], b_m[31:16]};     end
-
+        if (is8_in)       begin ma2_in = {{9{vector_input[31]}}, vector_input[31:24]};
+                                mb2_in = {{9{matrix_input[31]}}, matrix_input[31:24]}; end
+        else              begin ma2_in = {1'b0, vector_input[15:0]};
+                                mb2_in = {matrix_input[31], matrix_input[31:16]};     end
         // M3: high halves (INT32, INT16 lane 1), lane 2 in INT8
-        if (is8_m)       begin ma3 = {{9{a_m[23]}}, a_m[23:16]};
-                             mb3 = {{9{b_m[23]}}, b_m[23:16]}; end
-        else           begin ma3 = {a_m[31], a_m[31:16]};
-                             mb3 = {b_m[31], b_m[31:16]};     end
+        if (is8_in)       begin ma3_in = {{9{vector_input[23]}}, vector_input[23:16]};
+                                mb3_in = {{9{matrix_input[23]}}, matrix_input[23:16]}; end
+        else              begin ma3_in = {vector_input[31], vector_input[31:16]};
+                                mb3_in = {matrix_input[31], matrix_input[31:16]};     end
     end
+
+    // ------------------------------------------------------------------
+    // Input register stages 1..PE_IN_STAGES. They hold the instruction, its
+    // valid bit, input A (still needed raw, for PASS) and the selected
+    // multiplier operands (8 x 17 bits, packed as {M3, M2, M1, M0}).
+    // ------------------------------------------------------------------
+    pe_inst_t                      in_inst [1:PE_IN_STAGES];
+    logic [PE_IN_STAGES:1]         in_valid;
+    logic [`PE_INPUT_BITWIDTH-1:0] in_a    [1:PE_IN_STAGES];
+    logic [67:0]                   in_ma   [1:PE_IN_STAGES];
+    logic [67:0]                   in_mb   [1:PE_IN_STAGES];
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == 1'b0) in_valid <= '0;
+        else begin
+            in_valid[1] <= pe_inst_valid;
+            for (int k = 2; k <= PE_IN_STAGES; k++) in_valid[k] <= in_valid[k-1];
+        end
+    end
+    always_ff @(posedge clk) begin
+        in_inst[1] <= pe_inst;
+        in_a[1]    <= vector_input;
+        in_ma[1]   <= {ma3_in, ma2_in, ma1_in, ma0_in};
+        in_mb[1]   <= {mb3_in, mb2_in, mb1_in, mb0_in};
+        for (int k = 2; k <= PE_IN_STAGES; k++) begin
+            in_inst[k] <= in_inst[k-1];
+            in_a[k]    <= in_a[k-1];
+            in_ma[k]   <= in_ma[k-1];
+            in_mb[k]   <= in_mb[k-1];
+        end
+    end
+
+    // Multiply-stage view of the instruction and operands
+    pe_inst_t                      inst_m;
+    logic                          valid_m;
+    logic [`PE_INPUT_BITWIDTH-1:0] a_m;         // a = vector (Data0), kept for PASS
+    logic signed [16:0]            ma0, mb0, ma1, mb1, ma2, mb2, ma3, mb3;
+    logic signed [33:0]            m0, m1, m2, m3;
+    assign inst_m  = in_inst[PE_IN_STAGES];
+    assign valid_m = in_valid[PE_IN_STAGES];
+    assign a_m     = in_a[PE_IN_STAGES];
+    assign {ma3, ma2, ma1, ma0} = in_ma[PE_IN_STAGES];
+    assign {mb3, mb2, mb1, mb0} = in_mb[PE_IN_STAGES];
 
     // ------------------------------------------------------------------
     // Stage A: two half-products per multiplier. With b = b_hi*2^9 + b_lo
@@ -205,11 +214,21 @@ module processing_element(
     //   INT32: {M3[31:0], M0[31:0]} + (M1 + M2)*2^16   (= full a*b mod 2^64;
     //          M0 = al*bl is in [0, 2^32), so M0[31:0] is exact)
     // ------------------------------------------------------------------
-    logic [63:0] prod_base, prod_cross, prod;
-    assign prod_base  = is8_b ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
-                            : {m3[31:0], m0[31:0]};
-    assign prod_cross = is32_b ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
-    assign prod       = prod_base + prod_cross;
+    //
+    // ONE three-input addition (timing): prod = base + (M1 << 16) + (M2 << 16).
+    // The previous code first added M1 + M2 (one carry chain), then added
+    // that to base (a second carry chain), so stage B had three carry
+    // chains in a row (combine halves, cross sum, product sum). Written as
+    // one expression, Design Compiler builds a carry-save layer plus a
+    // single carry chain, removing one full 64-bit carry chain from stage B.
+    // Outside INT32 the two cross terms are 0, so INT8/INT16 lanes are
+    // exactly prod_base, as before.
+    logic [63:0] prod_base, cross1, cross2, prod;
+    assign prod_base = is8_b ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
+                             : {m3[31:0], m0[31:0]};
+    assign cross1    = is32_b ? ({{30{m1[33]}}, m1} << 16) : 64'd0;
+    assign cross2    = is32_b ? ({{30{m2[33]}}, m2} << 16) : 64'd0;
+    assign prod      = prod_base + cross1 + cross2;
 
     // ------------------------------------------------------------------
     // Control pre-decode (stage B). Everything that depends only on

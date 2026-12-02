@@ -245,7 +245,6 @@ module processing_element(
     logic                          is8, is16, is32;      // execute-stage mode, one-hot
     logic [4:0]                    rnd_s;
     logic [30:0]                   rnd_mhi;
-    logic                          rnd_s_ge16;
     logic [`PE_INPUT_BITWIDTH-1:0] a_e;
     logic [63:0]                   prod_q;
 
@@ -260,7 +259,6 @@ module processing_element(
         is32       <= is32_b;
         rnd_s      <= inst_b.value;
         rnd_mhi    <= rnd_mhi_m;
-        rnd_s_ge16 <= inst_b.value[4];        // s >= 16: INT8 lanes round to 0
         a_e        <= a_b;
         prod_q     <= prod;
     end
@@ -324,48 +322,123 @@ module processing_element(
     end
 
     // ------------------------------------------------------------------
-    // RND: divide each accumulator lane by 2**value, round to nearest,
-    // ties to even. The shift amount is the 5-bit value field; its masks
-    // were pre-decoded in the multiply stage (rnd_mhi = ones below bit s).
+    // RND: divide each accumulator lane by 2**s, round to nearest, ties to
+    // even (s = 5-bit value field).
+    //
+    // ONE segmented rounding unit serves all three modes (hardware reuse,
+    // like the segmented MAC adder). It replaces seven per-lane units
+    // (4 x 16-bit, 2 x 32-bit, 1 x 64-bit), each with its own arithmetic
+    // shifter and incrementer, of which only one set was ever used.
+    //
+    // Per lane of width W (16 / 32 / 64), with sign bit sgn:
+    //   floor = x >>> s                 (arithmetic shift inside the lane)
+    //   round = bit s-1 of x            sticky = OR of bits [s-2:0]
+    //   y     = floor + (round & (sticky | floor[0]))
+    //   s >= W -> 0. Only INT8 can have s >= W (s >= 16), and it needs no
+    //   special case: the fill mask is then the whole lane, so a negative
+    //   lane becomes -1 with its round bit (bit 15) set and rounds up to 0,
+    //   and a positive lane becomes 0 with round = 0.
+    //
+    // Shift: one 64-bit LOGICAL shift right of the whole accumulator, then
+    // the top s bits of every lane (which now hold bits of the lane above,
+    // or zeros) are replaced by that lane's sign. The fill mask is the
+    // pre-decoded rnd_mhi ("ones below bit s") bit-reversed inside each
+    // lane, i.e. pure wiring plus a mode mux -- no extra shifter.
+    // Round / sticky: AND with the per-lane masks, OR-reduce each 16-bit
+    // segment, then combine segments by mode.
+    // Increment: one 67-bit add with a guard bit at each lane boundary,
+    // exactly the scheme the MAC adder uses (guard 1 = carry passes,
+    // guard 0 = carry is killed), so each lane wraps on its own width.
     // ------------------------------------------------------------------
-    logic [63:0] rnd8, rnd16, rnd32, rnd_result;
-    generate
-        for (g = 0; g < 4; g++) begin : g_rnd8
-            pe_rnd_lane #(.W(16)) u_lane (.x(acc_q[16*g +: 16]), .s(rnd_s), .mhi(rnd_mhi[15:0]),
-                                          .zero(rnd_s_ge16), .y(rnd8[16*g +: 16]));
-        end
-        for (g = 0; g < 2; g++) begin : g_rnd16
-            pe_rnd_lane #(.W(32)) u_lane (.x(acc_q[32*g +: 32]), .s(rnd_s), .mhi({1'b0, rnd_mhi}),
-                                          .zero(1'b0), .y(rnd16[32*g +: 32]));
-        end
-    endgenerate
-    pe_rnd_lane #(.W(64)) u_rnd32 (.x(acc_q), .s(rnd_s), .mhi({33'd0, rnd_mhi}),
-                                   .zero(1'b0), .y(rnd32));
+    logic [15:0] mhi16;      // ones below bit s, one 16-bit lane
+    logic [31:0] mhi32;      // one 32-bit lane
+    logic [63:0] mhi64;      // one 64-bit lane
+    assign mhi16 = rnd_mhi[15:0];
+    assign mhi32 = {1'b0, rnd_mhi};
+    assign mhi64 = {33'd0, rnd_mhi};
 
+    // Lane-replicated masks (wiring + one 3-way mode mux)
+    logic [63:0] r_below, r_sel, r_fill, r_sign;
+    logic [15:0] rev16;
+    logic [31:0] rev32;
+    logic [63:0] rev64;
     always_comb begin
-        if (is8)       rnd_result = rnd8;
-        else if (is16) rnd_result = rnd16;
-        else           rnd_result = rnd32;
+        for (int i = 0; i < 16; i++) rev16[i] = mhi16[15 - i];
+        for (int i = 0; i < 32; i++) rev32[i] = mhi32[31 - i];
+        for (int i = 0; i < 64; i++) rev64[i] = mhi64[63 - i];
+        if (is8) begin
+            r_below = {4{mhi16 >> 1}};                     // ones below bit s-1
+            r_sel   = {4{mhi16 & ~(mhi16 >> 1)}};          // one-hot at bit s-1
+            r_fill  = {4{rev16}};                          // top s bits of the lane
+            r_sign  = {{16{acc_q[63]}}, {16{acc_q[47]}}, {16{acc_q[31]}}, {16{acc_q[15]}}};
+        end else if (is16) begin
+            r_below = {2{mhi32 >> 1}};
+            r_sel   = {2{mhi32 & ~(mhi32 >> 1)}};
+            r_fill  = {2{rev32}};
+            r_sign  = {{32{acc_q[63]}}, {32{acc_q[31]}}};
+        end else begin
+            r_below = mhi64 >> 1;
+            r_sel   = mhi64 & ~(mhi64 >> 1);
+            r_fill  = rev64;
+            r_sign  = {64{acc_q[63]}};
+        end
     end
+
+    // floor = x >>> s inside every lane
+    logic [63:0] r_floor;
+    assign r_floor = ((acc_q >> rnd_s) & ~r_fill) | (r_sign & r_fill);
+
+    // round and sticky bit of every lane
+    logic [3:0] rsel_seg, stk_seg;      // per 16-bit segment
+    logic [3:0] r_round, r_sticky, r_q0, r_inc;
+    always_comb begin
+        for (int k = 0; k < 4; k++) begin
+            rsel_seg[k] = |(acc_q[16*k +: 16] & r_sel[16*k +: 16]);
+            stk_seg[k]  = |(acc_q[16*k +: 16] & r_below[16*k +: 16]);
+        end
+        if (is8) begin
+            r_round  = rsel_seg;
+            r_sticky = stk_seg;
+            r_q0     = {r_floor[48], r_floor[32], r_floor[16], r_floor[0]};
+        end else if (is16) begin
+            r_round  = {1'b0, rsel_seg[3] | rsel_seg[2], 1'b0, rsel_seg[1] | rsel_seg[0]};
+            r_sticky = {1'b0, stk_seg[3]  | stk_seg[2],  1'b0, stk_seg[1]  | stk_seg[0]};
+            r_q0     = {1'b0, r_floor[32], 1'b0, r_floor[0]};
+        end else begin
+            r_round  = {3'b0, |rsel_seg};
+            r_sticky = {3'b0, |stk_seg};
+            r_q0     = {3'b0, r_floor[0]};
+        end
+        r_inc = r_round & (r_sticky | r_q0);   // unused lanes are 0
+    end
+
+    // floor + inc, one segmented incrementer (same guard bits as the MAC)
+    logic [66:0] rinc_a, rinc_s;
+    logic [63:0] rnd_result;
+    assign rinc_a = {r_floor[63:48], g16, r_floor[47:32], g32, r_floor[31:16], g16, r_floor[15:0]};
+    assign rinc_s = rinc_a + {15'd0, r_inc[3], 1'b0, 15'd0, r_inc[2], 1'b0, 15'd0, r_inc[1], 1'b0, 15'd0, r_inc[0]};
+    assign rnd_result = {rinc_s[66:51], rinc_s[49:34], rinc_s[32:17], rinc_s[15:0]};
 
     // ------------------------------------------------------------------
     // Execute. act_* were decoded one stage earlier (see "Control
-    // pre-decode"); at most one is set. NOP and undefined encodings set
-    // none of them, so the state is held, as is everything when the
-    // instruction was not valid.
+    // pre-decode") and at most one is set, so the next-state select is a
+    // flat one-hot AND-OR instead of a chain of if statements: two gate
+    // levels after the slowest result instead of one 2:1 mux per
+    // instruction type. This select sits inside the accumulator feedback
+    // loop (acc_q -> MAC/RND -> select -> acc_q), the path that sets the
+    // clock period, and registers cannot be added inside that loop.
+    //   CLR selects nothing, which gives 0. NOP, undefined encodings and
+    //   invalid cycles set no act_* bit, so hold_* keeps the state.
     // ------------------------------------------------------------------
-    always_comb begin
-        acc_d = acc_q;
-        out_d = out_q;
-        if (act_rnd)  acc_d = rnd_result;
-        if (act_mac)  acc_d = mac_result;
-        if (act_pass) acc_d = pass_result;
-        if (act_out)  out_d = out_result;
-        if (act_clr) begin
-            acc_d = '0;
-            out_d = '0;
-        end
-    end
+    logic hold_acc, hold_out;
+    assign hold_acc = ~(act_mac | act_pass | act_rnd | act_clr);
+    assign hold_out = ~(act_out | act_clr);
+    assign acc_d = ({64{act_mac}}  & mac_result)
+                 | ({64{act_rnd}}  & rnd_result)
+                 | ({64{act_pass}} & pass_result)
+                 | ({64{hold_acc}} & acc_q);
+    assign out_d = ({32{act_out}}  & out_result)
+                 | ({32{hold_out}} & out_q);
 
     // ------------------------------------------------------------------
     // Registers (asynchronous active-low reset, like instruction_memory)
@@ -407,41 +480,5 @@ module pe_out_lane #(
         if (fits)        y = x[OW-1:0];
         else if (x[W-1]) y = {1'b1, {(OW-1){1'b0}}};    // below range: most negative
         else             y = {1'b0, {(OW-1){1'b1}}};    // above range: most positive
-    end
-endmodule
-
-
-// Divide one signed W-bit lane by 2**s, rounding to nearest, ties to even.
-//   floor     = x >>> s
-//   round bit = bit (s-1) of x        (the first bit shifted out)
-//   sticky    = OR of bits [s-2:0]    (everything below it)
-//   increment = round & (sticky | floor[0])
-// mhi = ones below bit s (pre-decoded from s), so
-//   ones below bit s-1 = mhi >> 1      and    one-hot bit s-1 = mhi & ~(mhi >> 1)
-// Both are 0 when s = 0, which gives round = sticky = 0 (no rounding).
-// zero = 1 when s >= W: the true quotient lies in [-0.5, 0.5), which rounds to 0.
-module pe_rnd_lane #(
-    parameter int W = 16
-) (
-    input  logic [W-1:0] x,
-    input  logic [4:0]   s,
-    input  logic [W-1:0] mhi,
-    input  logic         zero,
-    output logic [W-1:0] y
-);
-    logic signed [W-1:0] q;
-    logic [W-1:0]        below_mask, round_sel;
-    logic                round_bit, sticky, inc;
-
-    always_comb begin
-        q          = $signed(x) >>> s;
-        below_mask = mhi >> 1;                     // ones below bit s-1
-        round_sel  = mhi & ~below_mask;            // one-hot at bit s-1
-        round_bit  = |(x & round_sel);
-        sticky     = |(x & below_mask);
-        inc        = round_bit & (sticky | q[0]);
-
-        if (zero) y = '0;
-        else      y = q + {{(W-1){1'b0}}, inc};
     end
 endmodule

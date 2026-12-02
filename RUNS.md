@@ -12,3 +12,4 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | D  | Weston | Stage 2b | 64 | 1.5  | done | -0.066 | 700,457 |       | |
 | E  | Weston | Stage 2c | 64 | 1.65 | done | -0.560 | 654,768 |       | retiming failed |
 | K1 | Kai | Stage 2d + RND merge + one-hot execute | 4 | 1.0 | done | -0.084 | 52,916 | 18.79 | vs C4: ~7% better FoM score; branch kai/rnd-merge |
+| K2 | Kai | Stage 2d + RND merge + one-hot execute | 64 | 1.6 | done | -0.011 | 700,883 | 181.58 | missed by 0.011 ns; ~FoM 290-300 at a met clock; critical path is feed-forward (multiplier to adder), not the loop |

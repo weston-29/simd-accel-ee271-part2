@@ -116,7 +116,6 @@ module processing_element(
     //   low operand byte in every mode (fewer mux bits).
     // ------------------------------------------------------------------
     logic signed [16:0] ma0, mb0, ma1, mb1, ma2, mb2, ma3, mb3;
-    logic signed [33:0] m0, m1, m2, m3;
 
     always_comb begin
         // M0: low halves
@@ -186,11 +185,6 @@ module processing_element(
         a_b    <= a_m;
     end
 
-    // Stage B: full 34-bit products (exact: |a*b| < 2^32 fits in 34 signed bits)
-    assign m0 = {ph0, 9'd0} + {{7{pl0[26]}}, pl0};
-    assign m1 = {ph1, 9'd0} + {{7{pl1[26]}}, pl1};
-    assign m2 = {ph2, 9'd0} + {{7{pl2[26]}}, pl2};
-    assign m3 = {ph3, 9'd0} + {{7{pl3[26]}}, pl3};
 
     logic is8_b, is16_b, is32_b;     // stage B
     assign is8_b  = (inst_b.mode == `MODE_INT8);
@@ -198,18 +192,56 @@ module processing_element(
     assign is32_b = ~is8_b & ~is16_b;
 
     // ------------------------------------------------------------------
-    // Lane-aligned product word (depends only on the inputs, not on acc_q,
-    // so retiming can move it out of the accumulator loop).
-    //   INT8 : {lane3, lane2, lane1, lane0} = {M2, M3, M1, M0}[15:0] each
+    // Stage B: lane-aligned product word, built from the half-products with
+    // ONE carry-propagate add per mode (instead of resolving each product,
+    // muxing, then adding the cross terms: three adds in a row).
+    // Each full product is Mi = pli + phi*2^9 (exact in 34 signed bits).
+    //
+    //   INT32 (and mode 3): a*b = M0 + (M1 + M2)*2^16 + M3*2^32  (mod 2^64)
+    //     written as a single sum of the eight sign-extended half-products,
+    //     so synthesis builds one compressor tree and one 64-bit adder.
+    //     (M0 = al*bl is in [0, 2^32), so this equals the old
+    //     {M3[31:0], M0[31:0]} + (M1 + M2)*2^16.)
+    //   INT8 : {lane3, lane2, lane1, lane0} = {M2, M3, M1, M0}[15:0]
     //   INT16: {lane1, lane0} = {M3[31:0], M0[31:0]}
-    //   INT32: {M3[31:0], M0[31:0]} + (M1 + M2)*2^16   (= full a*b mod 2^64;
-    //          M0 = al*bl is in [0, 2^32), so M0[31:0] is exact)
+    //     Both are pl + (ph << 9) per lane, done with one 2-operand adder
+    //     that has a guard bit at each lane boundary (1 = pass the carry,
+    //     0 = block it), the same technique as the MAC adder below.
     // ------------------------------------------------------------------
-    logic [63:0] prod_base, prod_cross, prod;
-    assign prod_base  = is8_b ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
-                            : {m3[31:0], m0[31:0]};
-    assign prod_cross = is32_b ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
-    assign prod       = prod_base + prod_cross;
+    // 64-bit sign extensions of pl and of ph*2^9
+    logic [63:0] epl0, epl1, epl2, epl3, eph0, eph1, eph2, eph3;
+    assign epl0 = {{37{pl0[26]}}, pl0};
+    assign epl1 = {{37{pl1[26]}}, pl1};
+    assign epl2 = {{37{pl2[26]}}, pl2};
+    assign epl3 = {{37{pl3[26]}}, pl3};
+    assign eph0 = {{30{ph0[24]}}, ph0, 9'd0};
+    assign eph1 = {{30{ph1[24]}}, ph1, 9'd0};
+    assign eph2 = {{30{ph2[24]}}, ph2, 9'd0};
+    assign eph3 = {{30{ph3[24]}}, ph3, 9'd0};
+
+    logic [63:0] prod32;
+    assign prod32 = epl0 + eph0
+                  + ((epl1 + eph1 + epl2 + eph2) << 16)
+                  + ((epl3 + eph3) << 32);
+
+    // Segmented modes: operands placed in their lanes
+    logic [63:0] seg_x, seg_y;
+    assign seg_x = is8_b ? {pl2[15:0], pl3[15:0], pl1[15:0], pl0[15:0]}
+                         : {epl3[31:0], epl0[31:0]};
+    assign seg_y = is8_b ? {ph2[6:0], 9'd0, ph3[6:0], 9'd0, ph1[6:0], 9'd0, ph0[6:0], 9'd0}
+                         : {eph3[31:0], eph0[31:0]};
+    // Guard bits: boundaries 16 and 48 pass the carry in INT16, block it in
+    // INT8; boundary 32 always blocks it (it separates lanes in both modes).
+    logic        sg16;
+    logic [66:0] seg_s;
+    logic [63:0] prod_seg;
+    assign sg16     = ~is8_b;
+    assign seg_s    = {seg_x[63:48], sg16, seg_x[47:32], 1'b0, seg_x[31:16], sg16, seg_x[15:0]}
+                    + {seg_y[63:48], 1'b0, seg_y[47:32], 1'b0, seg_y[31:16], 1'b0, seg_y[15:0]};
+    assign prod_seg = {seg_s[66:51], seg_s[49:34], seg_s[32:17], seg_s[15:0]};
+
+    logic [63:0] prod;
+    assign prod = is32_b ? prod32 : prod_seg;
 
     // ------------------------------------------------------------------
     // Control pre-decode (stage B). Everything that depends only on

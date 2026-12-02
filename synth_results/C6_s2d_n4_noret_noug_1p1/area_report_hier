@@ -1,0 +1,46 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 23:14:20 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/westonk/synth_runs/C6_s2d_n4_noret_noug_1p1/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                          524
+Number of nets:                           821
+Number of cells:                          510
+Number of combinational cells:            301
+Number of sequential cells:                74
+Number of macros/black boxes:               0
+Number of buf/inv:                         31
+Number of references:                       3
+
+Combinational area:                331.170003
+Buf/Inv area:                       18.088000
+Noncombinational area:             377.720012
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                   708.890015
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area          Local cell area
+                                  ------------------  --------------------------- 
+Hierarchical cell                 Absolute   Percent  Combi-    Noncombi-  Black-
+                                  Total      Total    national  national   boxes   Design
+--------------------------------  ---------  -------  --------  ---------  ------  ------------------
+top                                708.8900    100.0    0.0000     0.0000  0.0000  top
+u_buffer                            41.7620      5.9   41.7620     0.0000  0.0000  buffer
+u_controller                       585.7320     82.6  245.2520   340.4800  0.0000  controller
+u_instruction_memory                81.3960     11.5   44.1560    37.2400  0.0000  instruction_memory
+--------------------------------  ---------  -------  --------  ---------  ------  ------------------
+Total                                                 331.1700   377.7200  0.0000
+
+1

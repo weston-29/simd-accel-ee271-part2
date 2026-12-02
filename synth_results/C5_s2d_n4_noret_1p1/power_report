@@ -1,0 +1,57 @@
+Information: Propagating switching activity (high effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+Warning: Design has unannotated black box outputs. (PWR-428)
+ 
+****************************************
+Report : power
+        -analysis_effort high
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Tue Dec  1 22:36:04 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/westonk/synth_runs/C5_s2d_n4_noret_1p1/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  = 471.7246 uW   (84%)
+  Net Switching Power  =  90.9542 uW   (16%)
+                         ---------
+Total Dynamic Power    = 562.6788 uW  (100%)
+
+Cell Leakage Power     =  14.1829 uW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000            7.0274            0.0000            7.0274  (   1.22%)
+clock_network     29.0553           13.6630        3.3522e+03           46.0705  (   7.99%)
+register         420.7854           25.9079        5.9229e+03          452.6161  (  78.46%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational     21.8839           44.3559        4.9078e+03           71.1476  (  12.33%)
+--------------------------------------------------------------------------------------------------
+Total            471.7246 uW        90.9542 uW     1.4183e+04 nW       576.8616 uW
+1

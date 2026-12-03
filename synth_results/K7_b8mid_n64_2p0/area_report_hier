@@ -1,0 +1,107 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Thu Dec  3 12:44:56 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/kroybal/synth_runs/K7_b8mid_n64_2p0/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         6921
+Number of nets:                        290291
+Number of cells:                       251296
+Number of combinational cells:         227639
+Number of sequential cells:             23570
+Number of macros/black boxes:               0
+Number of buf/inv:                      34945
+Number of references:                     105
+
+Combinational area:             321433.602486
+Buf/Inv area:                    20686.554010
+Noncombinational area:          111457.456132
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                432891.058618
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area              Local cell area
+                                  --------------------  -------------------------------- 
+Hierarchical cell                 Absolute     Percent  Combi-       Noncombi-    Black-
+                                  Total        Total    national     national     boxes   Design
+--------------------------------  -----------  -------  -----------  -----------  ------  ---------------------
+top                               432891.0586    100.0     977.2840     921.6900  0.0000  top
+g_pe[0].u_processing_element        6688.0380      1.5    4977.6580    1710.3800  0.0000  processing_element_63
+g_pe[10].u_processing_element       6713.3080      1.6    4992.8200    1720.4880  0.0000  processing_element_53
+g_pe[11].u_processing_element       6716.5000      1.6    5010.9080    1705.5920  0.0000  processing_element_52
+g_pe[12].u_processing_element       6707.1900      1.5    4989.3620    1717.8280  0.0000  processing_element_51
+g_pe[13].u_processing_element       6716.7660      1.6    4996.0120    1720.7540  0.0000  processing_element_50
+g_pe[14].u_processing_element       6770.4980      1.6    5043.3600    1727.1380  0.0000  processing_element_49
+g_pe[15].u_processing_element       6721.2880      1.6    5000.8000    1720.4880  0.0000  processing_element_48
+g_pe[16].u_processing_element       6723.9480      1.6    4988.0320    1735.9160  0.0000  processing_element_47
+g_pe[17].u_processing_element       6780.8720      1.6    4993.3520    1787.5200  0.0000  processing_element_46
+g_pe[18].u_processing_element       6723.9480      1.6    5006.1200    1717.8280  0.0000  processing_element_45
+g_pe[19].u_processing_element       6705.5940      1.5    4978.4560    1727.1380  0.0000  processing_element_44
+g_pe[1].u_processing_element        6667.8220      1.5    4951.3240    1716.4980  0.0000  processing_element_62
+g_pe[20].u_processing_element       6769.4340      1.6    4977.3920    1792.0420  0.0000  processing_element_43
+g_pe[21].u_processing_element       6739.9080      1.6    5012.5040    1727.4040  0.0000  processing_element_42
+g_pe[22].u_processing_element       6767.3060      1.6    5050.0100    1717.2960  0.0000  processing_element_41
+g_pe[23].u_processing_element       6685.1120      1.5    4969.9440    1715.1680  0.0000  processing_element_40
+g_pe[24].u_processing_element       6751.6120      1.6    5040.9660    1710.6460  0.0000  processing_element_39
+g_pe[25].u_processing_element       6695.2200      1.5    4958.2400    1736.9800  0.0000  processing_element_38
+g_pe[26].u_processing_element       6753.4740      1.6    5030.3260    1723.1480  0.0000  processing_element_37
+g_pe[27].u_processing_element       6717.8300      1.6    5000.8000    1717.0300  0.0000  processing_element_36
+g_pe[28].u_processing_element       6756.4000      1.6    5025.2720    1731.1280  0.0000  processing_element_35
+g_pe[29].u_processing_element       6779.2760      1.6    5052.6700    1726.6060  0.0000  processing_element_34
+g_pe[2].u_processing_element        6736.4500      1.6    5020.7500    1715.7000  0.0000  processing_element_61
+g_pe[30].u_processing_element       6721.2880      1.6    5001.8640    1719.4240  0.0000  processing_element_33
+g_pe[31].u_processing_element       6687.5060      1.5    4971.5400    1715.9660  0.0000  processing_element_32
+g_pe[32].u_processing_element       6739.6420      1.6    5018.6220    1721.0200  0.0000  processing_element_31
+g_pe[33].u_processing_element       6781.1380      1.6    5059.5860    1721.5520  0.0000  processing_element_30
+g_pe[34].u_processing_element       6729.2680      1.6    5004.5240    1724.7440  0.0000  processing_element_29
+g_pe[35].u_processing_element       6773.4240      1.6    5046.0200    1727.4040  0.0000  processing_element_28
+g_pe[36].u_processing_element       6673.6740      1.5    4963.5600    1710.1140  0.0000  processing_element_27
+g_pe[37].u_processing_element       6726.3420      1.6    5000.5340    1725.8080  0.0000  processing_element_26
+g_pe[38].u_processing_element       6796.5660      1.6    5066.5020    1730.0640  0.0000  processing_element_25
+g_pe[39].u_processing_element       6699.4760      1.5    4979.2540    1720.2220  0.0000  processing_element_24
+g_pe[3].u_processing_element        6747.8880      1.6    5028.4640    1719.4240  0.0000  processing_element_60
+g_pe[40].u_processing_element       6742.0360      1.6    5015.1640    1726.8720  0.0000  processing_element_23
+g_pe[41].u_processing_element       6691.2300      1.5    4966.7520    1724.4780  0.0000  processing_element_22
+g_pe[42].u_processing_element       6778.2120      1.6    5047.0840    1731.1280  0.0000  processing_element_21
+g_pe[43].u_processing_element       6706.1260      1.5    4990.6920    1715.4340  0.0000  processing_element_20
+g_pe[44].u_processing_element       6722.0860      1.6    4997.0760    1725.0100  0.0000  processing_element_19
+g_pe[45].u_processing_element       6684.0480      1.5    4965.1560    1718.8920  0.0000  processing_element_18
+g_pe[46].u_processing_element       6740.1740      1.6    5022.3460    1717.8280  0.0000  processing_element_17
+g_pe[47].u_processing_element       6737.5140      1.6    5005.3220    1732.1920  0.0000  processing_element_16
+g_pe[48].u_processing_element       6732.7260      1.6    5007.4500    1725.2760  0.0000  processing_element_15
+g_pe[49].u_processing_element       6791.7780      1.6    5066.2360    1725.5420  0.0000  processing_element_14
+g_pe[4].u_processing_element        6803.4820      1.6    5011.4400    1792.0420  0.0000  processing_element_59
+g_pe[50].u_processing_element       6710.6480      1.6    4980.3180    1730.3300  0.0000  processing_element_13
+g_pe[51].u_processing_element       6698.9440      1.5    4981.3820    1717.5620  0.0000  processing_element_12
+g_pe[52].u_processing_element       6675.5360      1.5    4953.9840    1721.5520  0.0000  processing_element_11
+g_pe[53].u_processing_element       6688.0380      1.5    4970.4760    1717.5620  0.0000  processing_element_10
+g_pe[54].u_processing_element       6800.5560      1.6    5075.0140    1725.5420  0.0000  processing_element_9
+g_pe[55].u_processing_element       6759.3260      1.6    5043.6260    1715.7000  0.0000  processing_element_8
+g_pe[56].u_processing_element       6669.4180      1.5    4963.2940    1706.1240  0.0000  processing_element_7
+g_pe[57].u_processing_element       6717.8300      1.6    4994.1500    1723.6800  0.0000  processing_element_6
+g_pe[58].u_processing_element       6776.8820      1.6    4984.8400    1792.0420  0.0000  processing_element_5
+g_pe[59].u_processing_element       6709.3180      1.5    4988.8300    1720.4880  0.0000  processing_element_4
+g_pe[5].u_processing_element        6772.0940      1.6    5044.9560    1727.1380  0.0000  processing_element_58
+g_pe[60].u_processing_element       6760.6560      1.6    5030.8580    1729.7980  0.0000  processing_element_3
+g_pe[61].u_processing_element       6693.3580      1.5    4973.4020    1719.9560  0.0000  processing_element_2
+g_pe[62].u_processing_element       6761.9860      1.6    5045.2220    1716.7640  0.0000  processing_element_1
+g_pe[63].u_processing_element       6739.9080      1.6    5021.8140    1718.0940  0.0000  processing_element_0
+g_pe[6].u_processing_element        6732.7260      1.6    5015.9620    1716.7640  0.0000  processing_element_57
+g_pe[7].u_processing_element        6818.1120      1.6    5033.5180    1784.5940  0.0000  processing_element_56
+g_pe[8].u_processing_element        6753.7400      1.6    5023.1440    1730.5960  0.0000  processing_element_55
+g_pe[9].u_processing_element        6759.5920      1.6    5029.2620    1730.3300  0.0000  processing_element_54
+--------------------------------  -----------  -------  -----------  -----------  ------  ---------------------
+Total                                                   321433.6025  111457.4561  0.0000
+
+1

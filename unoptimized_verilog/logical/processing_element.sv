@@ -49,12 +49,21 @@ module processing_element(
     //
     // Pipeline (PE_LATENCY cycles from input to the accumulator update):
     //   input register -> multipliers [-> optional mid register] -> product
-    //   sums + control pre-decode -> product register -> execute (acc_q, out_q)
+    //   sums in carry-save form + control pre-decode -> product register
+    //   (two vectors, ps_q + pc_q) -> execute (acc_q, out_q)
+    //
+    // Carry-save MAC: the product is never resolved by its own carry-propagate
+    // adder. The product sums end in two vectors whose sum is the product word
+    // (mod 2^W in every lane), both are registered, and the execute stage
+    // compresses acc_q + ps_q + pc_q with one row of full adders before the
+    // single lane-segmented carry-propagate adder. Carries of that row are
+    // dropped at the lane boundaries of the current mode.
     //   !! top.sv and buffer.sv must use PE_PIPE_STAGES = PE_LATENCY.
     // Data registers have no reset (ignored while their valid bit is 0).
 
     localparam int PE_MID_STAGE = 0;              // 1 = register the 8 products
     localparam int PE_LATENCY   = 2 + PE_MID_STAGE;
+    localparam int PE_USE_DW_TREE = 1;            // S1 compressor: 1 = DesignWare DW02_tree, 0 = hand-written
 
     logic [`PE_ACCUMULATION_BITWIDTH-1:0] acc_q, acc_d;
     logic [`PE_OUTPUT_BITWIDTH-1:0]       out_q, out_d;
@@ -168,26 +177,63 @@ module processing_element(
     endgenerate
 
     // ------------------------------------------------------------------
-    // Product sums
+    // Product sums, in carry-save form (two vectors per word, no carry chain)
     //   L0, L1: the two 16x16 lane products (INT16), the four 8x8 lanes
-    //   (INT8, cross products are 0 so no carries cross a lane), and the
-    //   phase-0 half of the INT32 product. In INT32 phase 0, L0 is the
-    //   unsigned product of the low halves (< 2^32, exact) and L1 the signed
-    //   product of the high halves, needed only mod 2^32 at bit 32.
-    //   S1: INT32 phase 1, the eight cross products at 16, 24 and 32.
+    //   (INT8: cross products are 0, so the carry vectors are exactly 0 and
+    //   no lane sees another), and the phase-0 half of the INT32 product. In
+    //   INT32 phase 0, L0 is the unsigned product of the low halves: all three
+    //   inputs are >= 0 and sum to < 2^32, so dropping the carry out of bit 31
+    //   loses nothing. L1 is needed only mod 2^32.
+    //   S1: INT32 phase 1, the eight cross products at 16, 24 and 32, as one
+    //   64-bit lane (only the sum of the two vectors mod 2^64 matters).
     // ------------------------------------------------------------------
-    logic [31:0] L0, L1;
-    assign L0 = {q3[15:0], q0[15:0]} + ({{14{q1[17]}}, q1} << 8) + ({{14{q2[17]}}, q2} << 8);
-    assign L1 = {q7[15:0], q4[15:0]} + ({{14{q5[17]}}, q5} << 8) + ({{14{q6[17]}}, q6} << 8);
+    logic [31:0] l0x, l0y, l0z, l0_s, l0_c;
+    logic [31:0] l1x, l1y, l1z, l1_s, l1_c;
+    assign l0x  = {q3[15:0], q0[15:0]};
+    assign l0y  = {{14{q1[17]}}, q1} << 8;
+    assign l0z  = {{14{q2[17]}}, q2} << 8;
+    assign l1x  = {q7[15:0], q4[15:0]};
+    assign l1y  = {{14{q5[17]}}, q5} << 8;
+    assign l1z  = {{14{q6[17]}}, q6} << 8;
+    assign l0_s = l0x ^ l0y ^ l0z;
+    assign l0_c = {((l0x[30:0] & l0y[30:0]) | (l0x[30:0] & l0z[30:0]) | (l0y[30:0] & l0z[30:0])), 1'b0};
+    assign l1_s = l1x ^ l1y ^ l1z;
+    assign l1_c = {((l1x[30:0] & l1y[30:0]) | (l1x[30:0] & l1z[30:0]) | (l1y[30:0] & l1z[30:0])), 1'b0};
 
-    logic [63:0] S1;
-    assign S1 = ({{46{q0[17]}}, q0} << 16) + ({{46{q4[17]}}, q4} << 16)
-              + ({{46{q1[17]}}, q1} << 24) + ({{46{q2[17]}}, q2} << 24)
-              + ({{46{q5[17]}}, q5} << 24) + ({{46{q6[17]}}, q6} << 24)
-              + ({{46{q3[17]}}, q3} << 32) + ({{46{q7[17]}}, q7} << 32);
+    logic [63:0] s1_in [8];
+    assign s1_in[0] = {{46{q0[17]}}, q0} << 16;
+    assign s1_in[1] = {{46{q4[17]}}, q4} << 16;
+    assign s1_in[2] = {{46{q1[17]}}, q1} << 24;
+    assign s1_in[3] = {{46{q2[17]}}, q2} << 24;
+    assign s1_in[4] = {{46{q5[17]}}, q5} << 24;
+    assign s1_in[5] = {{46{q6[17]}}, q6} << 24;
+    assign s1_in[6] = {{46{q3[17]}}, q3} << 32;
+    assign s1_in[7] = {{46{q7[17]}}, q7} << 32;
 
-    logic [63:0] prod;
-    assign prod = use_s1_b ? S1 : {L1, L0};
+    logic [63:0] s1_o0, s1_o1;                   // s1_o0 + s1_o1 = S1 (mod 2^64)
+    generate
+        if (PE_USE_DW_TREE != 0) begin : g_dw_tree
+            DW02_tree #(.num_inputs(8), .input_width(64)) u_s1_tree (
+                .INPUT({s1_in[7], s1_in[6], s1_in[5], s1_in[4],
+                        s1_in[3], s1_in[2], s1_in[1], s1_in[0]}),
+                .OUT0(s1_o0),
+                .OUT1(s1_o1)
+            );
+        end else begin : g_hand_tree
+            // 8 -> 2 with four rows of full adders
+            logic [63:0] r1s, r1c, r2s, r2c, r3s, r3c, r4s, r4c, r5s, r5c;
+            pe_csa64 u_r1 (.a(s1_in[0]), .b(s1_in[1]), .c(s1_in[2]), .s(r1s), .cy(r1c));
+            pe_csa64 u_r2 (.a(s1_in[3]), .b(s1_in[4]), .c(s1_in[5]), .s(r2s), .cy(r2c));
+            pe_csa64 u_r3 (.a(r1s),      .b(r1c),      .c(r2s),      .s(r3s), .cy(r3c));
+            pe_csa64 u_r4 (.a(r2c),      .b(s1_in[6]), .c(s1_in[7]), .s(r4s), .cy(r4c));
+            pe_csa64 u_r5 (.a(r3s),      .b(r3c),      .c(r4s),      .s(r5s), .cy(r5c));
+            pe_csa64 u_r6 (.a(r5s),      .b(r5c),      .c(r4c),      .s(s1_o0), .cy(s1_o1));
+        end
+    endgenerate
+
+    logic [63:0] prod_s, prod_c;
+    assign prod_s = use_s1_b ? s1_o0 : {l1_s, l0_s};
+    assign prod_c = use_s1_b ? s1_o1 : {l1_c, l0_c};
 
     // ------------------------------------------------------------------
     // Control pre-decode (registered with the product). act_* = valid AND
@@ -214,7 +260,7 @@ module processing_element(
     logic                          is8, is16, is32;           // execute-stage mode, one-hot
     logic [4:0]                    rnd_s;
     logic [`PE_INPUT_BITWIDTH-1:0] a_e;
-    logic [63:0]                   prod_q;
+    logic [63:0]                   ps_q, pc_q;  // product word = ps_q + pc_q (per lane)
 
     always_ff @(posedge clk, negedge rst_n) begin
         if (rst_n == 1'b0) {act_mac, act_pass, act_out, act_clr, act_rnd} <= '0;
@@ -227,7 +273,8 @@ module processing_element(
         is32   <= ~is8_b & ~is16_b;
         rnd_s  <= inst_b.value;
         a_e    <= a_b;
-        prod_q <= prod;
+        ps_q   <= prod_s;
+        pc_q   <= prod_c;
     end
 
     // ------------------------------------------------------------------
@@ -266,16 +313,28 @@ module processing_element(
     end
 
     // ------------------------------------------------------------------
-    // Execute: one lane-segmented 64-bit adder, acc_q + (product or RND
-    // increment). A guard bit at each lane boundary passes the carry (1) or
-    // blocks it (0); the other operand has 0 there.
+    // Execute: acc_q + (product, as ps_q + pc_q, or the RND increment).
+    // One row of full adders compresses the three operands to two; its carry
+    // vector is cleared at the lane boundaries of the current mode (a carry
+    // out of a lane's top bit is dropped). Then one lane-segmented 64-bit
+    // adder: a guard bit at each lane boundary passes the carry (1) or blocks
+    // it (0); the other operand has 0 there.
     //   boundary 16, 48: pass unless INT8      boundary 32: pass only in INT32
     // ------------------------------------------------------------------
-    logic [63:0] add_b, add_sum;
+    logic [63:0] csa_b, csa_d, csa_s, csa_m, csa_c, add_sum;
     logic [66:0] add_xa, add_xb, add_xs;
-    assign add_b   = act_rnd ? rnd_vec : prod_q;
-    assign add_xa  = {acc_q[63:48], ~is8, acc_q[47:32], is32, acc_q[31:16], ~is8, acc_q[15:0]};
-    assign add_xb  = {add_b[63:48], 1'b0, add_b[47:32], 1'b0, add_b[31:16], 1'b0, add_b[15:0]};
+    assign csa_b   = act_rnd ? rnd_vec : ps_q;
+    assign csa_d   = act_rnd ? 64'd0   : pc_q;
+    assign csa_s   = acc_q ^ csa_b ^ csa_d;
+    assign csa_m   = (acc_q & csa_b) | (acc_q & csa_d) | (csa_b & csa_d);
+    always_comb begin
+        csa_c     = {csa_m[62:0], 1'b0};
+        csa_c[16] = csa_m[15] & ~is8;
+        csa_c[32] = csa_m[31] & is32;
+        csa_c[48] = csa_m[47] & ~is8;
+    end
+    assign add_xa  = {csa_s[63:48], ~is8, csa_s[47:32], is32, csa_s[31:16], ~is8, csa_s[15:0]};
+    assign add_xb  = {csa_c[63:48], 1'b0, csa_c[47:32], 1'b0, csa_c[31:16], 1'b0, csa_c[15:0]};
     assign add_xs  = add_xa + add_xb;
     assign add_sum = {add_xs[66:51], add_xs[49:34], add_xs[32:17], add_xs[15:0]};
 
@@ -392,3 +451,43 @@ module pe_out_lane #(
         else             y = {1'b0, {(OW-1){1'b1}}};    // above range: most positive
     end
 endmodule
+
+
+// Full-adder row: three 64-bit vectors -> sum and carry (carry already
+// shifted to its weight; the carry out of bit 63 is dropped, i.e. mod 2^64).
+module pe_csa64 (
+    input  logic [63:0] a, b, c,
+    output logic [63:0] s, cy
+);
+    logic [63:0] m;
+    assign s  = a ^ b ^ c;
+    assign m  = (a & b) | (a & c) | (b & c);
+    assign cy = {m[62:0], 1'b0};
+endmodule
+
+`ifndef SYNTHESIS
+// Simulation-only stand-in for the DesignWare Wallace-tree compressor.
+// Design Compiler defines SYNTHESIS and uses the real DW02_tree from
+// dw_foundation.sldb instead. Only OUT0 + OUT1 (mod 2^input_width) is
+// specified; this model deliberately splits the sum unevenly so that the
+// simulation exercises both vectors.
+module DW02_tree #(
+    parameter int num_inputs  = 8,
+    parameter int input_width = 8,
+    parameter int verif_en    = 1
+) (
+    input  logic [num_inputs*input_width-1:0] INPUT,
+    output logic [input_width-1:0]            OUT0,
+    output logic [input_width-1:0]            OUT1
+);
+    logic [input_width-1:0] sum;
+    always_comb begin
+        sum = '0;
+        for (int i = 0; i < num_inputs; i++)
+            sum = sum + INPUT[i*input_width +: input_width];
+        OUT1 = (INPUT[input_width-1:0] ^ INPUT[(num_inputs-1)*input_width +: input_width])
+               & {(input_width/2){2'b10}};
+        OUT0 = sum - OUT1;
+    end
+endmodule
+`endif

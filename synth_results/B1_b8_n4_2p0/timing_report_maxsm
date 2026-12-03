@@ -1,0 +1,80 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Wed Dec  2 18:52:01 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[0].u_processing_element/clk_r_REG101_S1
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[0].u_processing_element/clk_r_REG93_S1
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  g_pe[0].u_processing_element/clk_r_REG101_S1/CK (DFFR_X1)
+                                                        0.0000 #   0.0000 r
+  g_pe[0].u_processing_element/clk_r_REG101_S1/Q (DFFR_X1)
+                                                        0.1166     0.1166 r
+  g_pe[0].u_processing_element/U896/Z (MUX2_X2)         0.1186     0.2352 r
+  g_pe[0].u_processing_element/U895/ZN (NAND2_X1)       0.0717     0.3069 f
+  g_pe[0].u_processing_element/U855/ZN (INV_X1)         0.0437     0.3506 r
+  g_pe[0].u_processing_element/U157/ZN (INV_X2)         0.0456     0.3962 f
+  g_pe[0].u_processing_element/U1848/ZN (OAI22_X1)      0.0675     0.4637 r
+  g_pe[0].u_processing_element/U1064/ZN (INV_X1)        0.0266     0.4903 f
+  g_pe[0].u_processing_element/U371/ZN (XNOR2_X1)       0.0727     0.5629 f
+  g_pe[0].u_processing_element/U2507/CO (FA_X1)         0.0991     0.6620 f
+  g_pe[0].u_processing_element/U2504/S (FA_X1)          0.1414     0.8034 r
+  g_pe[0].u_processing_element/U2530/S (FA_X1)          0.1194     0.9228 f
+  g_pe[0].u_processing_element/U2625/CO (FA_X1)         0.0997     1.0225 f
+  g_pe[0].u_processing_element/U2539/CO (FA_X1)         0.0876     1.1101 f
+  g_pe[0].u_processing_element/U2828/CO (FA_X1)         0.0876     1.1977 f
+  g_pe[0].u_processing_element/U2831/CO (FA_X1)         0.0876     1.2852 f
+  g_pe[0].u_processing_element/U2829/CO (FA_X1)         0.0876     1.3728 f
+  g_pe[0].u_processing_element/U2872/CO (FA_X1)         0.0970     1.4698 f
+  g_pe[0].u_processing_element/U174/ZN (NAND2_X1)       0.0338     1.5036 r
+  g_pe[0].u_processing_element/U176/ZN (NAND3_X1)       0.0333     1.5369 f
+  g_pe[0].u_processing_element/U190/ZN (AND2_X1)        0.0416     1.5785 f
+  g_pe[0].u_processing_element/U3152/ZN (AOI21_X1)      0.0431     1.6217 r
+  g_pe[0].u_processing_element/U3153/ZN (OAI21_X1)      0.0382     1.6598 f
+  g_pe[0].u_processing_element/U45/ZN (AOI21_X2)        0.0807     1.7405 r
+  g_pe[0].u_processing_element/U258/ZN (INV_X1)         0.0403     1.7808 f
+  g_pe[0].u_processing_element/U286/ZN (AOI21_X1)       0.0426     1.8234 r
+  g_pe[0].u_processing_element/U530/ZN (OAI211_X1)      0.0378     1.8612 f
+  g_pe[0].u_processing_element/U531/ZN (XNOR2_X1)       0.0585     1.9197 f
+  g_pe[0].u_processing_element/U841/ZN (OAI21_X1)       0.0362     1.9559 r
+  g_pe[0].u_processing_element/clk_r_REG93_S1/D (DFF_X1)
+                                                        0.0073     1.9632 r
+  data arrival time                                                1.9632
+
+  clock clk (rise edge)                                 2.0000     2.0000
+  clock network delay (ideal)                           0.0000     2.0000
+  g_pe[0].u_processing_element/clk_r_REG93_S1/CK (DFF_X1)
+                                                        0.0000     2.0000 r
+  library setup time                                   -0.0365     1.9635
+  data required time                                               1.9635
+  --------------------------------------------------------------------------
+  data required time                                               1.9635
+  data arrival time                                               -1.9632
+  --------------------------------------------------------------------------
+  slack (MET)                                                      0.0003
+
+
+1

@@ -1,0 +1,47 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Wed Dec  2 23:29:02 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/westonk/synth_runs/F1_b8mid_n4_1p0/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                          456
+Number of nets:                         20803
+Number of cells:                        18543
+Number of combinational cells:          16920
+Number of sequential cells:              1617
+Number of macros/black boxes:               0
+Number of buf/inv:                       2490
+Number of references:                      41
+
+Combinational area:              21837.535944
+Buf/Inv area:                     1462.468004
+Noncombinational area:            7698.571890
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                 29536.107834
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area            Local cell area
+                                  -------------------  ----------------------------- 
+Hierarchical cell                 Absolute    Percent  Combi-      Noncombi-  Black-
+                                  Total       Total    national    national   boxes   Design
+--------------------------------  ----------  -------  ----------  ---------  ------  --------------------
+top                               29536.1078    100.0    582.5400   802.5220  0.0000  top
+g_pe[0].u_processing_element       7070.8120     23.9   5299.5180  1771.2940  0.0000  processing_element_3
+g_pe[1].u_processing_element       6981.4360     23.6   5277.7060  1703.7300  0.0000  processing_element_2
+g_pe[2].u_processing_element       7046.8720     23.9   5360.9640  1685.9080  0.0000  processing_element_1
+g_pe[3].u_processing_element       7051.9260     23.9   5316.8080  1735.1180  0.0000  processing_element_0
+--------------------------------  ----------  -------  ----------  ---------  ------  --------------------
+Total                                                  21837.5359  7698.5719  0.0000
+
+1

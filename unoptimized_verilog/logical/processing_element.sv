@@ -29,12 +29,14 @@ module processing_element(
     // Written for PE_INPUT_BITWIDTH = 32, PE_ACCUMULATION_BITWIDTH = 64,
     // PE_OUTPUT_BITWIDTH = 32.
     //
-    // Pipeline (PPA optimization), PE_LATENCY = PE_IN_STAGES + 2 cycles:
+    // Pipeline (PPA optimization), PE_LATENCY = PE_IN_STAGES + 3 cycles:
     //   PE_IN_STAGES input register stage(s)  ->  stage A (operand muxes and
     //   the two half-products of each 17x17 multiply)  ->  half-product
-    //   register  ->  stage B (combine halves, lane-aligned product word,
-    //   control pre-decode)  ->  product register  ->  execute stage
-    //   (segmented accumulate, PASS, OUT, RND, CLR) into acc_q / out_q.
+    //   register  ->  stage B (combine halves into 34-bit products)  ->
+    //   combined-product register  ->  stage C (lane-aligned product word,
+    //   INT32 cross sum, product sum, control pre-decode)  ->  product
+    //   register  ->  execute stage (segmented accumulate, PASS, OUT, RND,
+    //   CLR) into acc_q / out_q. 5 stages in all, latency 4.
     // The half-product register is placed by hand in the middle of the
     // multiply because retiming only ever moved registers to the edge of the
     // multiplier (runs C3 and D).
@@ -55,7 +57,7 @@ module processing_element(
     assign vector_output = out_q;
 
     localparam int PE_IN_STAGES = 1;
-    localparam int PE_LATENCY   = PE_IN_STAGES + 2;
+    localparam int PE_LATENCY   = PE_IN_STAGES + 3;   // input stage(s) + half-product + combined-product + product
 
     // ------------------------------------------------------------------
     // Input register stages 1..PE_IN_STAGES
@@ -192,9 +194,35 @@ module processing_element(
     assign m2 = {ph2, 9'd0} + {{7{pl2[26]}}, pl2};
     assign m3 = {ph3, 9'd0} + {{7{pl3[26]}}, pl3};
 
-    logic is8_b, is16_b, is32_b;     // stage B
-    assign is8_b  = (inst_b.mode == `MODE_INT8);
-    assign is16_b = (inst_b.mode == `MODE_INT16);
+    // ------------------------------------------------------------------
+    // Combined-product register (5th pipeline stage).
+    // Stage B used to do three additions in a row: combine each multiplier's
+    // two halves (m0..m3, 34-bit), then the INT32 cross terms (m1 + m2),
+    // then the product sum (base + cross). At 64 PEs the critical path ran
+    // through exactly this region (multiplier -> adder, with a ripple chain).
+    // This register ends the cycle after the first addition, so the combine
+    // gets a cycle of its own and the cross/product sums share the next one.
+    // It is feed-forward (outside the accumulator loop), so it adds one
+    // cycle of latency per test and changes no behavior.
+    // ------------------------------------------------------------------
+    logic signed [33:0]            mc0, mc1, mc2, mc3;
+    pe_inst_t                      inst_c;
+    logic                          valid_c;
+    logic [`PE_INPUT_BITWIDTH-1:0] a_c;
+
+    always_ff @(posedge clk, negedge rst_n) begin
+        if (rst_n == 1'b0) valid_c <= 1'b0;
+        else               valid_c <= valid_b;
+    end
+    always_ff @(posedge clk) begin
+        {mc0, mc1, mc2, mc3} <= {m0, m1, m2, m3};
+        inst_c <= inst_b;
+        a_c    <= a_b;
+    end
+
+    logic is8_b, is16_b, is32_b;     // stage C (product-sum stage)
+    assign is8_b  = (inst_c.mode == `MODE_INT8);
+    assign is16_b = (inst_c.mode == `MODE_INT16);
     assign is32_b = ~is8_b & ~is16_b;
 
     // ------------------------------------------------------------------
@@ -206,13 +234,13 @@ module processing_element(
     //          M0 = al*bl is in [0, 2^32), so M0[31:0] is exact)
     // ------------------------------------------------------------------
     logic [63:0] prod_base, prod_cross, prod;
-    assign prod_base  = is8_b ? {m2[15:0], m3[15:0], m1[15:0], m0[15:0]}
-                            : {m3[31:0], m0[31:0]};
-    assign prod_cross = is32_b ? (({{30{m1[33]}}, m1} + {{30{m2[33]}}, m2}) << 16) : 64'd0;
+    assign prod_base  = is8_b ? {mc2[15:0], mc3[15:0], mc1[15:0], mc0[15:0]}
+                            : {mc3[31:0], mc0[31:0]};
+    assign prod_cross = is32_b ? (({{30{mc1[33]}}, mc1} + {{30{mc2[33]}}, mc2}) << 16) : 64'd0;
     assign prod       = prod_base + prod_cross;
 
     // ------------------------------------------------------------------
-    // Control pre-decode (stage B). Everything that depends only on
+    // Control pre-decode (stage C, with the product sum). Everything that depends only on
     // the instruction is decoded here and registered with the product, so
     // the execute stage starts from ready-made control signals instead of
     // decoding inside its (critical) cycle.
@@ -227,12 +255,12 @@ module processing_element(
     logic        act_mac_m, act_pass_m, act_out_m, act_clr_m, act_rnd_m;
     logic [30:0] rnd_mhi_m;
     always_comb begin
-        act_rnd_m  = valid_b && (inst_b.opcode == `PE_RND_OPCODE);
-        act_mac_m  = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_MAC_VALUE);
-        act_pass_m = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_PASS_VALUE);
-        act_out_m  = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_OUT_VALUE);
-        act_clr_m  = valid_b && (inst_b.opcode == `PE_MAC_OPCODE) && (inst_b.value == `PE_CLR_VALUE);
-        rnd_mhi_m  = ~({31{1'b1}} << inst_b.value);
+        act_rnd_m  = valid_c && (inst_c.opcode == `PE_RND_OPCODE);
+        act_mac_m  = valid_c && (inst_c.opcode == `PE_MAC_OPCODE) && (inst_c.value == `PE_MAC_VALUE);
+        act_pass_m = valid_c && (inst_c.opcode == `PE_MAC_OPCODE) && (inst_c.value == `PE_PASS_VALUE);
+        act_out_m  = valid_c && (inst_c.opcode == `PE_MAC_OPCODE) && (inst_c.value == `PE_OUT_VALUE);
+        act_clr_m  = valid_c && (inst_c.opcode == `PE_MAC_OPCODE) && (inst_c.value == `PE_CLR_VALUE);
+        rnd_mhi_m  = ~({31{1'b1}} << inst_c.value);
     end
 
     // ------------------------------------------------------------------
@@ -257,9 +285,9 @@ module processing_element(
         is8        <= is8_b;
         is16       <= is16_b;
         is32       <= is32_b;
-        rnd_s      <= inst_b.value;
+        rnd_s      <= inst_c.value;
         rnd_mhi    <= rnd_mhi_m;
-        a_e        <= a_b;
+        a_e        <= a_c;
         prod_q     <= prod;
     end
 

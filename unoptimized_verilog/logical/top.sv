@@ -90,7 +90,7 @@ module top(
     // The registers live inside the PE so retiming can rebalance them there;
     // top only keeps a 1-bit copy of the stage valids for the in-flight flag.
     // ------------------------------------------------------------------
-    localparam int PE_PIPE_STAGES = 3;
+    localparam int PE_PIPE_STAGES = 4;
 
     // Valid of every PE pipeline stage except the last (stage s = s cycles
     // after the controller), mirrored here for the in-flight flag only.

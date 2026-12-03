@@ -14,3 +14,5 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | K1 | Kai | Stage 2d + RND merge + one-hot execute | 4 | 1.0 | done | -0.084 | 52,916 | 18.79 | vs C4: ~7% better FoM score; branch kai/rnd-merge |
 | K2 | Kai | Stage 2d + RND merge + one-hot execute | 64 | 1.6 | done | -0.011 | 700,883 | 181.58 | missed by 0.011 ns; ~FoM 290-300 at a met clock; critical path is feed-forward (multiplier to adder), not the loop |
 | K4 | Kai | Stage 2d + RND merge + operand pre-select + 3-input product sum | 64 | 1.6 | running | | | | compare with K2 |
+| K3 | Kai | Stage 2d + RND merge (K2 rerun) | 64 | 1.65 | done | -0.111 | 700,284 | | reached 1.761 ns; looser target came out slower than K2 |
+| K5 | Kai | Stage 2d + RND merge + 5th stage (combined-product reg) | 64 | 1.5 | done | -0.054 | 765,148 | | reached 1.554 ns, fastest 64-PE clock so far; branch kai/5stage |

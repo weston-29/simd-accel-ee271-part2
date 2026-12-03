@@ -1,0 +1,8 @@
+2.0
+0
+  slack (MET)                                       0.7700
+Total Dynamic Power    = 460.0945 uW  (100%)
+                 Internal         Switching           Leakage            Total
+Total            365.9640 uW        94.1299 uW     2.6675e+04 nW       486.7686 uW
+Cell Leakage Power     =  26.6747 uW
+Total cell area:                  1520.987994

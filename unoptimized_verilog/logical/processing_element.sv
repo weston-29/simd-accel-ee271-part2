@@ -53,7 +53,7 @@ module processing_element(
     //   !! top.sv and buffer.sv must use PE_PIPE_STAGES = PE_LATENCY.
     // Data registers have no reset (ignored while their valid bit is 0).
 
-    localparam int PE_MID_STAGE = 0;              // 1 = register the 8 products
+    localparam int PE_MID_STAGE = 1;              // 1 = register the 8 products
     localparam int PE_LATENCY   = 2 + PE_MID_STAGE;
 
     logic [`PE_ACCUMULATION_BITWIDTH-1:0] acc_q, acc_d;

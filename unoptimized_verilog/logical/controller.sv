@@ -35,6 +35,27 @@ module controller(
     logic [`CONTROLLER_MEMB_INC_BITWIDTH-1:0] b_inc;       // MemBIncrement
     logic [`CONTROLLER_COUNT_BITWIDTH-1:0]    remaining;   // repetitions left after this one
 
+    // Multi-cycle PE instructions (byte-multiplier PE). Each repetition of the
+    // current instruction is held for hold_len+1 cycles: the same memory
+    // instruction and the same PE instruction, so the PE sees identical
+    // consecutive copies.
+    //   INT32 MAC (mode INT32, or the unused encoding 3): 2 cycles
+    //   RND with shift s: s+1 cycles
+    //   everything else: 1 cycle
+    // Holding a READ re-reads the same address (same data). A WRITE is never
+    // paired with OUT or CLR (the only instructions that change the PE
+    // output), so a held WRITE stores the same value each time.
+    logic [4:0] hold;          // cycles already spent on this repetition
+    logic [4:0] hold_len;
+    always_comb begin
+        hold_len = 5'd0;
+        if (cur_pe.opcode == `PE_RND_OPCODE)
+            hold_len = cur_pe.value;
+        else if (cur_pe.opcode == `PE_MAC_OPCODE && cur_pe.value == `PE_MAC_VALUE &&
+                 cur_pe.mode != `MODE_INT8 && cur_pe.mode != `MODE_INT16)
+            hold_len = 5'd1;
+    end
+
     // Tell the instruction memory "I've taken this instruction, move on"
     assign inst_exec_begins = (state == IDLE) && inst_valid;
 
@@ -49,6 +70,7 @@ module controller(
             a_inc     <= '0;
             b_inc     <= '0;
             remaining <= '0;
+            hold      <= '0;
         end else begin
             case (state)
                 IDLE: begin
@@ -64,13 +86,15 @@ module controller(
                 end
 
                 EXECUTING: begin
-                    // Step 5: step the offsets forward (16-bit registers wrap on their own)
-                    cur_buf.mema_offset <= cur_buf.mema_offset + a_inc;
-                    cur_buf.memb_offset <= cur_buf.memb_offset + b_inc;
-
-                    // Loop bookkeeping: Count + 1 repetitions in total
-                    if (remaining == 0) state     <= IDLE;
-                    else                remaining <= remaining - 1;
+                    if (hold != hold_len) begin
+                        hold <= hold + 5'd1;           // repeat this cycle unchanged
+                    end else begin
+                        hold <= '0;
+                        cur_buf.mema_offset <= cur_buf.mema_offset + a_inc;
+                        cur_buf.memb_offset <= cur_buf.memb_offset + b_inc;
+                        if (remaining == 0) state     <= IDLE;
+                        else                remaining <= remaining - 1;
+                    end
                 end
             endcase
         end

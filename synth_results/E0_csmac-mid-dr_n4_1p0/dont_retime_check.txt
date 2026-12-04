@@ -1,0 +1,3 @@
+echo "DONT_RETIME: [sizeof_collection $pe_in_regs] PE input register cells"
+DONT_RETIME: 296 PE input register cells
+set_dont_retime $pe_in_regs true

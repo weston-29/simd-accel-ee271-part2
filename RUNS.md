@@ -23,3 +23,4 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | K10 | Kai | carry-save MAC + mid register | 4 | 2.0 | done | | | | vs M4cg; branch kai/csmac-mid |
 | C128 | Kai | carry-save MAC (C64 design) + clock gating | 128 | 2.0 | done | 0.0000 (MET) | 846,069 | | VALID - new final candidate | | | | C64 at 128 PEs; area must stay < 1M |
 | K13 | Kai | Redesign B + mid register (K8) + incremental fix | 128 | 2.0 | done | -0.1026 | 850,445 | | incremental recovered only ~14 ps vs K8 | | | | K8 missed by 0.117 ns |
+| E0 | Kai | carry-save MAC + mid register + dont_retime | 4 | 1.0 | done | | | | timing-floor probe vs CF4 (1.30 ns) |

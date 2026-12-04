@@ -1,0 +1,92 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Thu Dec  3 16:10:16 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[13].u_processing_element/clk_r_REG2930_S1
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[13].u_processing_element/clk_r_REG14619_S1
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  g_pe[13].u_processing_element/clk_r_REG2930_S1/CK (DFFR_X1)
+                                                        0.0000 #   0.0000 r
+  g_pe[13].u_processing_element/clk_r_REG2930_S1/Q (DFFR_X1)
+                                                        0.1308     0.1308 r
+  g_pe[13].u_processing_element/U1980/Z (MUX2_X2)       0.1392     0.2700 f
+  g_pe[13].u_processing_element/U1981/ZN (INV_X1)       0.0964     0.3664 r
+  g_pe[13].u_processing_element/U2023/ZN (OAI221_X1)    0.0547     0.4211 f
+  g_pe[13].u_processing_element/U2024/ZN (OAI21_X1)     0.0445     0.4657 r
+  g_pe[13].u_processing_element/U2046/S (HA_X1)         0.0558     0.5215 f
+  g_pe[13].u_processing_element/U1116/CO (FA_X1)        0.1091     0.6306 f
+  g_pe[13].u_processing_element/U1115/ZN (NAND2_X1)     0.0359     0.6664 r
+  g_pe[13].u_processing_element/U193/ZN (NAND2_X1)      0.0300     0.6964 f
+  g_pe[13].u_processing_element/U2072/ZN (NAND2_X1)     0.0323     0.7287 r
+  g_pe[13].u_processing_element/U40/ZN (NAND3_X1)       0.0383     0.7670 f
+  g_pe[13].u_processing_element/U635/ZN (NAND2_X1)      0.0396     0.8066 r
+  g_pe[13].u_processing_element/U634/ZN (NAND3_X1)      0.0376     0.8442 f
+  g_pe[13].u_processing_element/U633/ZN (NAND2_X1)      0.0270     0.8711 r
+  g_pe[13].u_processing_element/U933/ZN (NAND3_X1)      0.0363     0.9074 f
+  g_pe[13].u_processing_element/U1126/ZN (NAND2_X1)     0.0295     0.9370 r
+  g_pe[13].u_processing_element/U1124/ZN (NAND2_X1)     0.0267     0.9637 f
+  g_pe[13].u_processing_element/U2549/ZN (NAND2_X1)     0.0270     0.9906 r
+  g_pe[13].u_processing_element/U2551/ZN (NAND2_X1)     0.0313     1.0220 f
+  g_pe[13].u_processing_element/U2555/ZN (NAND2_X1)     0.0359     1.0578 r
+  g_pe[13].u_processing_element/U392/ZN (NAND3_X1)      0.0350     1.0928 f
+  g_pe[13].u_processing_element/U391/ZN (NAND3_X1)      0.0331     1.1259 r
+  g_pe[13].u_processing_element/U194/ZN (NAND3_X1)      0.0365     1.1624 f
+  g_pe[13].u_processing_element/U2569/ZN (NAND2_X1)     0.0348     1.1972 r
+  g_pe[13].u_processing_element/U2571/ZN (NAND3_X1)     0.0384     1.2355 f
+  g_pe[13].u_processing_element/U2586/ZN (NAND2_X1)     0.0362     1.2717 r
+  g_pe[13].u_processing_element/U819/ZN (NAND3_X1)      0.0436     1.3153 f
+  g_pe[13].u_processing_element/U3772/ZN (NAND2_X1)     0.0310     1.3463 r
+  g_pe[13].u_processing_element/U3775/ZN (NAND3_X1)     0.0371     1.3834 f
+  g_pe[13].u_processing_element/U3792/ZN (INV_X1)       0.0298     1.4132 r
+  g_pe[13].u_processing_element/U1158/ZN (NAND2_X1)     0.0360     1.4492 f
+  g_pe[13].u_processing_element/U3804/ZN (NAND2_X1)     0.0429     1.4920 r
+  g_pe[13].u_processing_element/U3806/ZN (NAND3_X1)     0.0378     1.5298 f
+  g_pe[13].u_processing_element/U3824/ZN (NAND2_X1)     0.0271     1.5569 r
+  g_pe[13].u_processing_element/U3826/ZN (NAND3_X1)     0.0468     1.6037 f
+  g_pe[13].u_processing_element/U3830/ZN (NAND2_X1)     0.0410     1.6447 r
+  g_pe[13].u_processing_element/U768/ZN (NAND3_X1)      0.0436     1.6883 f
+  g_pe[13].u_processing_element/U3955/ZN (NAND2_X1)     0.0310     1.7193 r
+  g_pe[13].u_processing_element/U3958/ZN (NAND3_X1)     0.0266     1.7459 f
+  g_pe[13].u_processing_element/U207/Z (MUX2_X1)        0.0636     1.8095 f
+  g_pe[13].u_processing_element/clk_r_REG14619_S1/D (DFF_X1)
+                                                        0.0069     1.8165 f
+  data arrival time                                                1.8165
+
+  clock clk (rise edge)                                 1.8000     1.8000
+  clock network delay (ideal)                           0.0000     1.8000
+  g_pe[13].u_processing_element/clk_r_REG14619_S1/CK (DFF_X1)
+                                                        0.0000     1.8000 r
+  library setup time                                   -0.0408     1.7592
+  data required time                                               1.7592
+  --------------------------------------------------------------------------
+  data required time                                               1.7592
+  data arrival time                                               -1.8165
+  --------------------------------------------------------------------------
+  slack (VIOLATED)                                                -0.0573
+
+
+1

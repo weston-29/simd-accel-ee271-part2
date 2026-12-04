@@ -22,4 +22,4 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | K9 | Kai | Redesign B + mid register, K7 + incremental fix (keep unloaded flops) | 64 | 2.0 | done | 0.0000 (MET) | 431,219 | | VALID - new final candidate | K7 missed by 0.0031 ns; branch kai/b8mid |
 | K10 | Kai | carry-save MAC + mid register | 4 | 2.0 | done | | | | vs M4cg; branch kai/csmac-mid |
 | C128 | Kai | carry-save MAC (C64 design) + clock gating | 128 | 2.0 | running | | | | C64 at 128 PEs; area must stay < 1M |
-| K13 | Kai | Redesign B + mid register (K8) + incremental fix | 128 | 2.0 | running | | | | K8 missed by 0.117 ns |
+| K13 | Kai | Redesign B + mid register (K8) + incremental fix | 128 | 2.0 | done | -0.1026 | 850,445 | | incremental recovered only ~14 ps vs K8 | | | | K8 missed by 0.117 ns |

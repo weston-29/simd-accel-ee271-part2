@@ -1,0 +1,348 @@
+ 
+****************************************
+Report : resources
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Thu Dec  3 21:57:08 2026
+****************************************
+
+
+No resource sharing information to report.
+
+No implementations to report
+ 
+****************************************
+Design : processing_element_0
+****************************************
+
+Resource Report for this hierarchy in file ../logical/processing_element.sv
+=============================================================================
+| Cell           | Module         | Parameters | Contained Operations       |
+=============================================================================
+| mult_x_11      | DW_mult_tc     | a_width=9  | mult_140 (processing_element.sv:140) |
+       |                | b_width=9  |                            |
+| mult_x_12      | DW_mult_tc     | a_width=9  | mult_141 (processing_element.sv:141) |
+       |                | b_width=9  |                            |
+| mult_x_13      | DW_mult_tc     | a_width=9  | mult_142 (processing_element.sv:142) |
+       |                | b_width=9  |                            |
+| mult_x_14      | DW_mult_tc     | a_width=9  | mult_143 (processing_element.sv:143) |
+       |                | b_width=9  |                            |
+| mult_x_15      | DW_mult_tc     | a_width=9  | mult_144 (processing_element.sv:144) |
+       |                | b_width=9  |                            |
+| mult_x_16      | DW_mult_tc     | a_width=9  | mult_145 (processing_element.sv:145) |
+       |                | b_width=9  |                            |
+| mult_x_17      | DW_mult_tc     | a_width=9  | mult_146 (processing_element.sv:146) |
+       |                | b_width=9  |                            |
+| mult_x_18      | DW_mult_tc     | a_width=9  | mult_147 (processing_element.sv:147) |
+       |                | b_width=9  |                            |
+| eq_x_21        | DW_cmp         | width=5    | eq_293 (processing_element.sv:293) |
+| add_x_26       | DW01_add       | width=67   | add_338 (processing_element.sv:338) |
+| add_x_29       | DW01_inc       | width=5    | add_400 (processing_element.sv:400) |
+| g_dw_tree.u_s1_tree             |            |                            |
+|                | DW02_tree      | num_inputs=8 | g_dw_tree.u_s1_tree (processing_element.sv:216) |
+           | input_width=64 |                        |
+|                |                | verif_en=0 |                            |
+=============================================================================
+
+
+Datapath Extraction Report
+
+Information: Cell 'g_dw_tree.u_s1_tree (processing_element.sv:216)' in design 'processing_element_0' cannot be extracted because it instantiates 'DW02_tree', which could be inferred with operator '+/-' instead.  (HDL-125)
+
+
+Implementation Report
+===============================================================================
+|                    |                  | Current            | Set            |
+| Cell               | Module           | Implementation     | Implementation |
+===============================================================================
+| add_x_26           | DW01_add         | pparch (area,speed)                 |
+| mult_x_11          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_12          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_13          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_14          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_15          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_16          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_17          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_18          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| g_dw_tree.u_s1_tree                   |                    |                |
+|                    | DW02_tree        | apparch (area)     |                |
+| eq_x_21            | DW_cmp           | apparch (area)     |                |
+| add_x_29           | DW01_inc         | apparch (area)     |                |
+===============================================================================
+
+ 
+****************************************
+Design : processing_element_1
+****************************************
+
+Resource Report for this hierarchy in file ../logical/processing_element.sv
+=============================================================================
+| Cell           | Module         | Parameters | Contained Operations       |
+=============================================================================
+| mult_x_11      | DW_mult_tc     | a_width=9  | mult_140 (processing_element.sv:140) |
+       |                | b_width=9  |                            |
+| mult_x_12      | DW_mult_tc     | a_width=9  | mult_141 (processing_element.sv:141) |
+       |                | b_width=9  |                            |
+| mult_x_13      | DW_mult_tc     | a_width=9  | mult_142 (processing_element.sv:142) |
+       |                | b_width=9  |                            |
+| mult_x_14      | DW_mult_tc     | a_width=9  | mult_143 (processing_element.sv:143) |
+       |                | b_width=9  |                            |
+| mult_x_15      | DW_mult_tc     | a_width=9  | mult_144 (processing_element.sv:144) |
+       |                | b_width=9  |                            |
+| mult_x_16      | DW_mult_tc     | a_width=9  | mult_145 (processing_element.sv:145) |
+       |                | b_width=9  |                            |
+| mult_x_17      | DW_mult_tc     | a_width=9  | mult_146 (processing_element.sv:146) |
+       |                | b_width=9  |                            |
+| mult_x_18      | DW_mult_tc     | a_width=9  | mult_147 (processing_element.sv:147) |
+       |                | b_width=9  |                            |
+| eq_x_21        | DW_cmp         | width=5    | eq_293 (processing_element.sv:293) |
+| add_x_26       | DW01_add       | width=67   | add_338 (processing_element.sv:338) |
+| add_x_29       | DW01_inc       | width=5    | add_400 (processing_element.sv:400) |
+| g_dw_tree.u_s1_tree             |            |                            |
+|                | DW02_tree      | num_inputs=8 | g_dw_tree.u_s1_tree (processing_element.sv:216) |
+           | input_width=64 |                        |
+|                |                | verif_en=0 |                            |
+=============================================================================
+
+
+Datapath Extraction Report
+
+Information: Cell 'g_dw_tree.u_s1_tree (processing_element.sv:216)' in design 'processing_element_0' cannot be extracted because it instantiates 'DW02_tree', which could be inferred with operator '+/-' instead.  (HDL-125)
+
+
+Implementation Report
+===============================================================================
+|                    |                  | Current            | Set            |
+| Cell               | Module           | Implementation     | Implementation |
+===============================================================================
+| add_x_26           | DW01_add         | pparch (area,speed)                 |
+| mult_x_11          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_12          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_13          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_14          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_15          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_16          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_17          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_18          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| g_dw_tree.u_s1_tree                   |                    |                |
+|                    | DW02_tree        | apparch (area)     |                |
+| eq_x_21            | DW_cmp           | apparch (area)     |                |
+| add_x_29           | DW01_inc         | apparch (area)     |                |
+===============================================================================
+
+ 
+****************************************
+Design : processing_element_2
+****************************************
+
+Resource Report for this hierarchy in file ../logical/processing_element.sv
+=============================================================================
+| Cell           | Module         | Parameters | Contained Operations       |
+=============================================================================
+| mult_x_11      | DW_mult_tc     | a_width=9  | mult_140 (processing_element.sv:140) |
+       |                | b_width=9  |                            |
+| mult_x_12      | DW_mult_tc     | a_width=9  | mult_141 (processing_element.sv:141) |
+       |                | b_width=9  |                            |
+| mult_x_13      | DW_mult_tc     | a_width=9  | mult_142 (processing_element.sv:142) |
+       |                | b_width=9  |                            |
+| mult_x_14      | DW_mult_tc     | a_width=9  | mult_143 (processing_element.sv:143) |
+       |                | b_width=9  |                            |
+| mult_x_15      | DW_mult_tc     | a_width=9  | mult_144 (processing_element.sv:144) |
+       |                | b_width=9  |                            |
+| mult_x_16      | DW_mult_tc     | a_width=9  | mult_145 (processing_element.sv:145) |
+       |                | b_width=9  |                            |
+| mult_x_17      | DW_mult_tc     | a_width=9  | mult_146 (processing_element.sv:146) |
+       |                | b_width=9  |                            |
+| mult_x_18      | DW_mult_tc     | a_width=9  | mult_147 (processing_element.sv:147) |
+       |                | b_width=9  |                            |
+| eq_x_21        | DW_cmp         | width=5    | eq_293 (processing_element.sv:293) |
+| add_x_26       | DW01_add       | width=67   | add_338 (processing_element.sv:338) |
+| add_x_29       | DW01_inc       | width=5    | add_400 (processing_element.sv:400) |
+| g_dw_tree.u_s1_tree             |            |                            |
+|                | DW02_tree      | num_inputs=8 | g_dw_tree.u_s1_tree (processing_element.sv:216) |
+           | input_width=64 |                        |
+|                |                | verif_en=0 |                            |
+=============================================================================
+
+
+Datapath Extraction Report
+
+Information: Cell 'g_dw_tree.u_s1_tree (processing_element.sv:216)' in design 'processing_element_0' cannot be extracted because it instantiates 'DW02_tree', which could be inferred with operator '+/-' instead.  (HDL-125)
+
+
+Implementation Report
+===============================================================================
+|                    |                  | Current            | Set            |
+| Cell               | Module           | Implementation     | Implementation |
+===============================================================================
+| add_x_26           | DW01_add         | pparch (area,speed)                 |
+| mult_x_11          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_12          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_13          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_14          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_15          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_16          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_17          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_18          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| g_dw_tree.u_s1_tree                   |                    |                |
+|                    | DW02_tree        | apparch (area)     |                |
+| eq_x_21            | DW_cmp           | apparch (area)     |                |
+| add_x_29           | DW01_inc         | apparch (area)     |                |
+===============================================================================
+
+ 
+****************************************
+Design : processing_element_3
+****************************************
+
+Resource Report for this hierarchy in file ../logical/processing_element.sv
+=============================================================================
+| Cell           | Module         | Parameters | Contained Operations       |
+=============================================================================
+| mult_x_11      | DW_mult_tc     | a_width=9  | mult_140 (processing_element.sv:140) |
+       |                | b_width=9  |                            |
+| mult_x_12      | DW_mult_tc     | a_width=9  | mult_141 (processing_element.sv:141) |
+       |                | b_width=9  |                            |
+| mult_x_13      | DW_mult_tc     | a_width=9  | mult_142 (processing_element.sv:142) |
+       |                | b_width=9  |                            |
+| mult_x_14      | DW_mult_tc     | a_width=9  | mult_143 (processing_element.sv:143) |
+       |                | b_width=9  |                            |
+| mult_x_15      | DW_mult_tc     | a_width=9  | mult_144 (processing_element.sv:144) |
+       |                | b_width=9  |                            |
+| mult_x_16      | DW_mult_tc     | a_width=9  | mult_145 (processing_element.sv:145) |
+       |                | b_width=9  |                            |
+| mult_x_17      | DW_mult_tc     | a_width=9  | mult_146 (processing_element.sv:146) |
+       |                | b_width=9  |                            |
+| mult_x_18      | DW_mult_tc     | a_width=9  | mult_147 (processing_element.sv:147) |
+       |                | b_width=9  |                            |
+| eq_x_21        | DW_cmp         | width=5    | eq_293 (processing_element.sv:293) |
+| add_x_26       | DW01_add       | width=67   | add_338 (processing_element.sv:338) |
+| add_x_29       | DW01_inc       | width=5    | add_400 (processing_element.sv:400) |
+| g_dw_tree.u_s1_tree             |            |                            |
+|                | DW02_tree      | num_inputs=8 | g_dw_tree.u_s1_tree (processing_element.sv:216) |
+           | input_width=64 |                        |
+|                |                | verif_en=0 |                            |
+=============================================================================
+
+
+Datapath Extraction Report
+
+Information: Cell 'g_dw_tree.u_s1_tree (processing_element.sv:216)' in design 'processing_element_3' cannot be extracted because it instantiates 'DW02_tree', which could be inferred with operator '+/-' instead.  (HDL-125)
+
+
+Implementation Report
+===============================================================================
+|                    |                  | Current            | Set            |
+| Cell               | Module           | Implementation     | Implementation |
+===============================================================================
+| add_x_26           | DW01_add         | pparch (area,speed)                 |
+| mult_x_11          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_12          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_13          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_14          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_15          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_16          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: and     |                |
+| mult_x_17          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| mult_x_18          | DW_mult_tc       | apparch (area)     |                |
+|                    |                  | mult_arch: benc_radix4              |
+| g_dw_tree.u_s1_tree                   |                    |                |
+|                    | DW02_tree        | apparch (area)     |                |
+| eq_x_21            | DW_cmp           | apparch (area)     |                |
+| add_x_29           | DW01_inc         | apparch (area)     |                |
+===============================================================================
+
+
+No resource sharing information to report.
+ 
+****************************************
+Design : buffer
+****************************************
+
+No implementations to report
+ 
+****************************************
+Design : controller
+****************************************
+
+Resource Report for this hierarchy in file ../logical/controller.sv
+=============================================================================
+| Cell           | Module         | Parameters | Contained Operations       |
+=============================================================================
+| ne_x_3         | DW_cmp         | width=5    | ne_89 (controller.sv:89)   |
+| add_x_4        | DW01_inc       | width=5    | add_90 (controller.sv:90)  |
+| add_x_5        | DW01_add       | width=16   | add_93 (controller.sv:93)  |
+| add_x_6        | DW01_add       | width=16   | add_94 (controller.sv:94)  |
+| sub_x_7        | DW01_dec       | width=16   | sub_96 (controller.sv:96)  |
+=============================================================================
+
+
+Implementation Report
+===============================================================================
+|                    |                  | Current            | Set            |
+| Cell               | Module           | Implementation     | Implementation |
+===============================================================================
+| sub_x_7            | DW01_dec         | apparch (area)     |                |
+| ne_x_3             | DW_cmp           | apparch (area)     |                |
+| add_x_4            | DW01_inc         | apparch (area)     |                |
+| add_x_5            | DW01_add         | apparch (area)     |                |
+| add_x_6            | DW01_add         | apparch (area)     |                |
+===============================================================================
+
+ 
+****************************************
+Design : instruction_memory
+****************************************
+
+Resource Report for this hierarchy in file ../logical/instruction_memory.sv
+=============================================================================
+| Cell           | Module         | Parameters | Contained Operations       |
+=============================================================================
+| lt_x_4         | DW_cmp         | width=7    | lt_35 (instruction_memory.sv:35) |
+           |                |            | lt_36 (instruction_memory.sv:36) |
+           |                |            | lt_43 (instruction_memory.sv:43) |
+| add_x_2        | DW01_inc       | width=7    | add_36 (instruction_memory.sv:36) |
+          |                |            | add_43 (instruction_memory.sv:43) |
+=============================================================================
+
+
+Implementation Report
+===============================================================================
+|                    |                  | Current            | Set            |
+| Cell               | Module           | Implementation     | Implementation |
+===============================================================================
+| add_x_2            | DW01_inc         | apparch (area)     |                |
+| lt_x_4             | DW_cmp           | apparch (area)     |                |
+===============================================================================
+
+1

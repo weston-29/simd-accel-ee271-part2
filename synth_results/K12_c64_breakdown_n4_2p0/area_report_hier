@@ -1,0 +1,151 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Thu Dec  3 21:56:58 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/kroybal/synth_runs/K12_c64_breakdown_n4_2p0/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                         5576
+Number of nets:                         22544
+Number of cells:                        16663
+Number of combinational cells:          15115
+Number of sequential cells:              1344
+Number of macros/black boxes:               0
+Number of buf/inv:                       2365
+Number of references:                      14
+
+Combinational area:              21937.020029
+Buf/Inv area:                     1369.102005
+Noncombinational area:            6458.213948
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                 28395.233978
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area            Local cell area
+                                  -------------------  ----------------------------- 
+Hierarchical cell                 Absolute    Percent  Combi-      Noncombi-  Black-
+                                  Total       Total    national    national   boxes   Design
+--------------------------------  ----------  -------  ----------  ---------  ------  -------------------------------------------
+top                               28395.2340    100.0     11.9700   238.3360  0.0000  top
+g_pe[0].u_processing_element       6836.7320     24.1   1528.7020  1423.1000  0.0000  processing_element_3
+g_pe[0].u_processing_element/add_x_26
+                                    466.8300      1.6    466.8300     0.0000  0.0000  processing_element_3_DW01_add_J18_0
+g_pe[0].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3_0
+g_pe[0].u_processing_element/g_dw_tree.u_s1_tree
+                                    425.3340      1.5    425.3340     0.0000  0.0000  processing_element_3_DW02_tree_J2_0
+g_pe[0].u_processing_element/mult_x_11
+                                    406.1820      1.4    397.1380     9.0440  0.0000  processing_element_3_DW_mult_tc_J2_7
+g_pe[0].u_processing_element/mult_x_12
+                                    365.4840      1.3    365.4840     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_6
+g_pe[0].u_processing_element/mult_x_13
+                                    405.3840      1.4    405.3840     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_5
+g_pe[0].u_processing_element/mult_x_14
+                                    388.8920      1.4    388.8920     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_4
+g_pe[0].u_processing_element/mult_x_15
+                                    391.5520      1.4    391.5520     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_3
+g_pe[0].u_processing_element/mult_x_16
+                                    366.8140      1.3    366.8140     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_2
+g_pe[0].u_processing_element/mult_x_17
+                                    337.2880      1.2    337.2880     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_1
+g_pe[0].u_processing_element/mult_x_18
+                                    327.7120      1.2    327.7120     0.0000  0.0000  processing_element_3_DW_mult_tc_J2_0
+g_pe[1].u_processing_element       6803.4820     24.0   1521.2540  1432.1440  0.0000  processing_element_2
+g_pe[1].u_processing_element/add_x_26
+                                    483.8540      1.7    473.2140    10.6400  0.0000  processing_element_2_DW01_add_J19_0
+g_pe[1].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0_5
+g_pe[1].u_processing_element/g_dw_tree.u_s1_tree
+                                    429.3240      1.5    429.3240     0.0000  0.0000  processing_element_0_DW02_tree_J1_0_2
+g_pe[1].u_processing_element/mult_x_11
+                                    404.3200      1.4    395.2760     9.0440  0.0000  processing_element_0_DW_mult_tc_J1_7_2
+g_pe[1].u_processing_element/mult_x_12
+                                    350.3220      1.2    350.3220     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_6_2
+g_pe[1].u_processing_element/mult_x_13
+                                    402.1920      1.4    402.1920     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_5_2
+g_pe[1].u_processing_element/mult_x_14
+                                    369.7400      1.3    369.7400     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_4_2
+g_pe[1].u_processing_element/mult_x_15
+                                    393.9460      1.4    393.9460     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_3_2
+g_pe[1].u_processing_element/mult_x_16
+                                    355.9080      1.3    355.9080     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_2_2
+g_pe[1].u_processing_element/mult_x_17
+                                    338.8840      1.2    338.8840     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_1_2
+g_pe[1].u_processing_element/mult_x_18
+                                    318.1360      1.1    318.1360     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_0_2
+g_pe[2].u_processing_element       6804.2800     24.0   1522.5840  1413.5240  0.0000  processing_element_1
+g_pe[2].u_processing_element/add_x_26
+                                    477.7360      1.7    467.0960    10.6400  0.0000  processing_element_1_DW01_add_J20_0
+g_pe[2].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0_3
+g_pe[2].u_processing_element/g_dw_tree.u_s1_tree
+                                    445.0180      1.6    445.0180     0.0000  0.0000  processing_element_0_DW02_tree_J1_0_1
+g_pe[2].u_processing_element/mult_x_11
+                                    389.1580      1.4    380.1140     9.0440  0.0000  processing_element_0_DW_mult_tc_J1_7_1
+g_pe[2].u_processing_element/mult_x_12
+                                    367.0800      1.3    367.0800     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_6_1
+g_pe[2].u_processing_element/mult_x_13
+                                    401.9260      1.4    401.9260     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_5_1
+g_pe[2].u_processing_element/mult_x_14
+                                    383.0400      1.3    383.0400     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_4_1
+g_pe[2].u_processing_element/mult_x_15
+                                    381.7100      1.3    381.7100     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_3_1
+g_pe[2].u_processing_element/mult_x_16
+                                    365.2180      1.3    365.2180     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_2_1
+g_pe[2].u_processing_element/mult_x_17
+                                    345.8000      1.2    345.8000     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_1_1
+g_pe[2].u_processing_element/mult_x_18
+                                    308.0280      1.1    308.0280     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_0_1
+g_pe[3].u_processing_element       6804.0140     24.0   1530.2980  1414.0560  0.0000  processing_element_0
+g_pe[3].u_processing_element/add_x_26
+                                    479.0660      1.7    468.4260    10.6400  0.0000  processing_element_0_DW01_add_J21_0
+g_pe[3].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0_0
+g_pe[3].u_processing_element/g_dw_tree.u_s1_tree
+                                    436.2400      1.5    436.2400     0.0000  0.0000  processing_element_0_DW02_tree_J1_0_0
+g_pe[3].u_processing_element/mult_x_11
+                                    396.6060      1.4    387.5620     9.0440  0.0000  processing_element_0_DW_mult_tc_J1_7_0
+g_pe[3].u_processing_element/mult_x_12
+                                    350.0560      1.2    350.0560     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_6_0
+g_pe[3].u_processing_element/mult_x_13
+                                    403.5220      1.4    403.5220     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_5_0
+g_pe[3].u_processing_element/mult_x_14
+                                    376.3900      1.3    376.3900     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_4_0
+g_pe[3].u_processing_element/mult_x_15
+                                    392.8820      1.4    392.8820     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_3_0
+g_pe[3].u_processing_element/mult_x_16
+                                    354.3120      1.2    354.3120     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_2_0
+g_pe[3].u_processing_element/mult_x_17
+                                    346.3320      1.2    346.3320     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_1_0
+g_pe[3].u_processing_element/mult_x_18
+                                    320.7960      1.1    320.7960     0.0000  0.0000  processing_element_0_DW_mult_tc_J1_0_0
+u_buffer                            203.4900      0.7    157.4720    42.5600  0.0000  buffer
+u_buffer/clk_gate_select_q_reg        3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_buffer
+u_controller                        606.7460      2.1    199.5000   351.1200  0.0000  controller
+u_controller/clk_gate_cur_buf_reg[mema_offset]
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_3
+u_controller/clk_gate_cur_buf_reg[opcode]
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_4
+u_controller/clk_gate_hold_reg        3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_1
+u_controller/clk_gate_remaining_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_2
+u_controller/clk_gate_state_reg       3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_0
+u_controller/sub_x_7                 38.8360      0.1     38.8360     0.0000  0.0000  controller_DW01_dec_J3_0
+u_instruction_memory                 86.1840      0.3     30.0580    37.2400  0.0000  instruction_memory
+u_instruction_memory/add_x_2         15.4280      0.1     15.4280     0.0000  0.0000  instruction_memory_DW01_inc_J3_0
+u_instruction_memory/clk_gate_program_counter_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_instruction_memory
+--------------------------------  ----------  -------  ----------  ---------  ------  -------------------------------------------
+Total                                                  21937.0200  6458.2139  0.0000
+
+1

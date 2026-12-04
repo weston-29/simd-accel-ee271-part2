@@ -18,5 +18,5 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | K5 | Kai | Stage 2d + RND merge + 5th stage (combined-product reg) | 64 | 1.5 | done | -0.054 | 765,148 | | reached 1.554 ns, fastest 64-PE clock so far; branch kai/5stage |
 | K6 | Kai | Redesign B + mid register (PE_MID_STAGE=1) | 4 | 2.0 | done | | | | compare with B1; branch kai/b8mid |
 | K7 | Kai | Redesign B + mid register | 64 | 2.0 | running | | | | branch kai/b8mid |
-| K8 | Kai | Redesign B + mid register | 128 | 2.0 | running | | | | branch kai/b8mid; area must stay < 1M |
+| K8 | Kai | Redesign B + mid register | 128 | 2.0 | done | | | | branch kai/b8mid; area must stay < 1M |
 | K9 | Kai | Redesign B + mid register, K7 + incremental fix (keep unloaded flops) | 64 | 2.0 | done | 0.0000 (MET) | 431,219 | | VALID - new final candidate | K7 missed by 0.0031 ns; branch kai/b8mid |

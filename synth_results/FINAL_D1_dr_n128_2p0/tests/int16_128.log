@@ -1,0 +1,103 @@
+mkdir -p software
+cd software && ivd-mg 512 512 -5 5 --out matrix.npy --seed     0
+cd software && ivd-mg 512   1 -5 5 --out vector.npy --seed 12345
+cd software && ivd-cc --pe_count 128 matrix.npy vector.npy INT16 --out_mem0 mem0.bits --out_mem1 mem1.bits --out_asm mat_mul.asm
+cd software && ivd-as --pe_count 128 mat_mul.asm --out inst.bits
+ivd-gv --pe_count 128 --out ./testbench/defines.sv
+sed 's/VERILOG_DIR/unoptimized_verilog/g' ./testbench/tb_top.f > ./testbench/tb_top_tmp.f
+vcs -sverilog -full64 -timescale=1ns/1ps -debug -f ./testbench/tb_top_tmp.f -top tb_top
+
+Warning-[LNX_OS_VERUN] Unsupported Linux version
+  Linux version 'Rocky Linux release 8.10 (Green Obsidian)' is not supported 
+  on 'x86_64' officially, assuming linux compatibility by default. Set 
+  VCS_ARCH_OVERRIDE to linux or suse32 to override.
+  Please refer to release notes for information on supported platforms.
+
+
+Warning-[DEBUG_DEP] Option will be deprecated
+  The option '-debug' will be deprecated in a future release.  Please use 
+  '-debug_acc+pp+f+dmptf -debug_region+cell+encrypt' instead.
+
+*** Using c compiler gcc instead of cc ...
+                         Chronologic VCS (TM)
+       Version S-2021.09-SP1_Full64 -- Fri Dec  4 03:30:00 2026
+
+                    Copyright (c) 1991 - 2021 Synopsys, Inc.
+   This software and the associated documentation are proprietary to Synopsys,
+ Inc. This software may only be used in accordance with the terms and conditions
+ of a written license agreement with Synopsys, Inc. All other use, reproduction,
+   or distribution of this software is strictly prohibited.  Licensed Products
+     communicate with Synopsys servers for the purpose of providing software
+    updates, detecting software piracy and verifying that customers are using
+    Licensed Products in conformity with the applicable License Key for such
+  Licensed Products. Synopsys will use information gathered in connection with
+    this process to deliver software updates and pursue software pirates and
+                                   infringers.
+
+ Inclusivity & Diversity - Visit SolvNetPlus to read the "Synopsys Statement on
+            Inclusivity and Diversity" (Refer to article 000036315 at
+                        https://solvnetplus.synopsys.com)
+
+Parsing design file './testbench/tb_top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file './testbench/tb_top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/top.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/top.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/buffer.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/buffer.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/controller.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/controller.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/instruction_memory.sv'
+Parsing library directory file '../unoptimized_verilog/logical/processing_element.sv'
+Parsing included file './testbench/defines.sv'.
+Back to file '../unoptimized_verilog/logical/processing_element.sv'.
+Parsing library directory file '../unoptimized_verilog/logical/array.sv'
+Top Level Modules:
+       tb_top
+TimeScale is 1 ns / 1 ps
+Starting vcs inline pass...
+
+4 modules and 0 UDP read.
+	However, due to incremental compilation, no re-compilation is necessary.
+make[1]: Entering directory '/home/users/kroybal/best_c64/equivalence_testing/csrc'
+make[1]: Leaving directory '/home/users/kroybal/best_c64/equivalence_testing/csrc'
+make[1]: Entering directory '/home/users/kroybal/best_c64/equivalence_testing/csrc'
+rm -f _cuarc*.so _csrc*.so pre_vcsobj_*.so share_vcsobj_*.so
+ld -shared  -Bsymbolic --no-relax  -o .//../simv.daidir//_cuarc0.so objs/amcQw_d.o 
+rm -f _cuarc0.so
+if [ -x ../simv ]; then chmod a-x ../simv; fi
+g++  -o ../simv      -rdynamic  -Wl,-rpath='$ORIGIN'/simv.daidir -Wl,-rpath=./simv.daidir -Wl,-rpath=/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib -L/cad/synopsys/vcs/S-2021.09-SP1/linux64/lib  -Wl,-rpath-link=./  /usr/lib64/libnuma.so.1     _2453346_archive_1.so _prev_archive_1.so _cuarc0.so  SIM_l.o      rmapats_mop.o rmapats.o rmar.o rmar_nd.o  rmar_llvm_0_1.o rmar_llvm_0_0.o           -lvirsim -lerrorinf -lsnpsmalloc -lvfs    -lvcsnew -lsimprofile -luclinative /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_tls.o   -Wl,-whole-archive  -lvcsucli    -Wl,-no-whole-archive          /cad/synopsys/vcs/S-2021.09-SP1/linux64/lib/vcs_save_restore_new.o -ldl  -lc -lm -lpthread -ldl 
+../simv up to date
+make[1]: Leaving directory '/home/users/kroybal/best_c64/equivalence_testing/csrc'
+CPU time: 1.010 seconds to compile + .654 seconds to elab + .404 seconds to link
+rm ./testbench/tb_top_tmp.f
+ivd-sim --pe_count 128 --instruction_bits ./software/inst.bits --mem0_bits ./software/mem0.bits --mem1_bits ./software/mem1.bits
+export num_insts=$( echo $(( $(wc -l < ./software/mat_mul.asm) + 1 )) ); \
+./simv +INST_COUNT=$num_insts +INST_FILE=./software/inst.bits +MEM0_FILE=./software/mem0.bits +MEM1_FILE=./software/mem1.bits +TIMEOUT=10000000 +OUTPUT_FILE=result.bits
+Chronologic VCS simulator copyright 1991-2021
+Contains Synopsys proprietary information.
+Compiler version S-2021.09-SP1_Full64; Runtime version S-2021.09-SP1_Full64;  Dec  4 03:30 2026
+VCD+ Writer S-2021.09-SP1_Full64 Copyright (c) 1991-2021 by Synopsys Inc.
+[0] tb_top: VCD/VPD DUMP ON.
+[0] tb_top: INST_COUNT IS 9.
+[0] tb_top: OUTPUT_FILE IS result.bits.
+[0] tb_top: INST_FILE IS ./software/inst.bits.
+[0] tb_top: MEM0_FILE IS ./software/mem0.bits.
+[0] tb_top: MEM1_FILE IS ./software/mem1.bits.
+[0] tb_top: TIMEOUT IS 10000000.
+[50000] Reset released
+=== Starting Top Testbench ===
+[10475000] tb_top: Computation Complete, Dumping Output For Comparision and Ending Simulation.
+[10475000] tb_top: Computation took 1047 clock cycles.
+Stopping assertion attempts at time 10475000ps: level = 0 arg = * (from inst tb_top (./testbench/tb_top.sv:135))
+$finish called from file "./testbench/tb_top.sv", line 136.
+$finish at simulation time             10477000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 10477000 ps
+CPU Time:     12.840 seconds;       Data structure size: 129.2Mb
+Fri Dec  4 03:30:38 2026
+./check_results.sh result.bits out.bits
+[32mTest PASSED![0m

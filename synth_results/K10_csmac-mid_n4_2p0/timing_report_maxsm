@@ -1,0 +1,81 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Thu Dec  3 21:21:42 2026
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: clk_r_REG623_S1
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[0].u_processing_element/clk_r_REG1124_S1
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  clk_r_REG623_S1/CK (DFF_X1)                           0.0000 #   0.0000 r
+  clk_r_REG623_S1/Q (DFF_X1)                            0.0952     0.0952 r
+  g_pe[0].u_processing_element/vector_input[31] (processing_element_3)
+                                                        0.0000     0.0952 r
+  g_pe[0].u_processing_element/U32/Z (BUF_X1)           0.1220     0.2173 r
+  g_pe[0].u_processing_element/U9/ZN (AND2_X1)          0.1345     0.3517 r
+  g_pe[0].u_processing_element/U25/ZN (INV_X1)          0.0893     0.4411 f
+  g_pe[0].u_processing_element/U1270/ZN (OAI221_X1)     0.1375     0.5786 r
+  g_pe[0].u_processing_element/U932/ZN (INV_X1)         0.0352     0.6139 f
+  g_pe[0].u_processing_element/U1315/ZN (OAI221_X1)     0.0396     0.6534 r
+  g_pe[0].u_processing_element/U1316/ZN (OAI21_X1)      0.0419     0.6953 f
+  g_pe[0].u_processing_element/U1346/S (HA_X1)          0.0889     0.7842 f
+  g_pe[0].u_processing_element/U1348/S (FA_X1)          0.1222     0.9064 f
+  g_pe[0].u_processing_element/U2015/CO (FA_X1)         0.0997     1.0061 f
+  g_pe[0].u_processing_element/U2100/CO (FA_X1)         0.0955     1.1015 f
+  g_pe[0].u_processing_element/U648/CO (FA_X1)          0.0944     1.1959 f
+  g_pe[0].u_processing_element/U647/ZN (NAND2_X1)       0.0282     1.2241 r
+  g_pe[0].u_processing_element/U43/ZN (AND2_X1)         0.0449     1.2690 r
+  g_pe[0].u_processing_element/U245/ZN (OAI21_X1)       0.0310     1.3000 f
+  g_pe[0].u_processing_element/U3392/CO (FA_X1)         0.1015     1.4015 f
+  g_pe[0].u_processing_element/U684/ZN (NAND2_X1)       0.0340     1.4356 r
+  g_pe[0].u_processing_element/U447/ZN (AND2_X1)        0.0414     1.4769 r
+  g_pe[0].u_processing_element/U512/ZN (XNOR2_X1)       0.0492     1.5261 f
+  g_pe[0].u_processing_element/U728/ZN (NAND2_X1)       0.0388     1.5649 r
+  g_pe[0].u_processing_element/U727/ZN (NAND2_X1)       0.0294     1.5943 f
+  g_pe[0].u_processing_element/intadd_26/U3/CO (FA_X1)
+                                                        0.0994     1.6936 f
+  g_pe[0].u_processing_element/intadd_26/U2/CO (FA_X1)
+                                                        0.0971     1.7907 f
+  g_pe[0].u_processing_element/U3420/ZN (XNOR2_X1)      0.0635     1.8542 f
+  g_pe[0].u_processing_element/U3421/ZN (XNOR2_X1)      0.0563     1.9105 f
+  g_pe[0].u_processing_element/U3424/ZN (AOI22_X1)      0.0447     1.9552 r
+  g_pe[0].u_processing_element/clk_r_REG1124_S1/D (DFF_X1)
+                                                        0.0073     1.9624 r
+  data arrival time                                                1.9624
+
+  clock clk (rise edge)                                 2.0000     2.0000
+  clock network delay (ideal)                           0.0000     2.0000
+  g_pe[0].u_processing_element/clk_r_REG1124_S1/CK (DFF_X1)
+                                                        0.0000     2.0000 r
+  library setup time                                   -0.0373     1.9627
+  data required time                                               1.9627
+  --------------------------------------------------------------------------
+  data required time                                               1.9627
+  data arrival time                                               -1.9624
+  --------------------------------------------------------------------------
+  slack (MET)                                                      0.0003
+
+
+1

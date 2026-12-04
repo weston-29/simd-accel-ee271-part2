@@ -1,0 +1,74 @@
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Fri Dec  4 00:31:12 2026
+****************************************
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+  Startpoint: g_pe[1].u_processing_element/clk_r_REG824_S1
+              (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: g_pe[1].u_processing_element/clk_r_REG282_S1
+            (rising edge-triggered flip-flop clocked by clk)
+  Path Group: clk
+  Path Type: max
+
+  Des/Clust/Port     Wire Load Model       Library
+  ------------------------------------------------
+  top                1K_hvratio_1_4        NangateOpenCellLibrary
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock clk (rise edge)                                 0.0000     0.0000
+  clock network delay (ideal)                           0.0000     0.0000
+  g_pe[1].u_processing_element/clk_r_REG824_S1/CK (DFFS_X1)
+                                                        0.0000     0.0000 r
+  g_pe[1].u_processing_element/clk_r_REG824_S1/Q (DFFS_X1)
+                                                        0.1495     0.1495 r
+  g_pe[1].u_processing_element/U8/Z (BUF_X2)            0.1064     0.2558 r
+  g_pe[1].u_processing_element/U136/Z (MUX2_X1)         0.1551     0.4109 r
+  g_pe[1].u_processing_element/U137/ZN (INV_X1)         0.0887     0.4996 f
+  g_pe[1].u_processing_element/U234/ZN (AOI22_X1)       0.0854     0.5850 r
+  g_pe[1].u_processing_element/U235/ZN (INV_X1)         0.0189     0.6039 f
+  g_pe[1].u_processing_element/U236/Z (MUX2_X1)         0.0699     0.6738 f
+  g_pe[1].u_processing_element/U1331/CO (FA_X1)         0.0979     0.7717 f
+  g_pe[1].u_processing_element/U1330/CO (FA_X1)         0.0876     0.8593 f
+  g_pe[1].u_processing_element/U1329/CO (FA_X1)         0.0981     0.9573 f
+  g_pe[1].u_processing_element/U242/CO (FA_X1)          0.0951     1.0524 f
+  g_pe[1].u_processing_element/U245/ZN (NAND2_X1)       0.0305     1.0829 r
+  g_pe[1].u_processing_element/U247/ZN (NAND2_X1)       0.0262     1.1091 f
+  g_pe[1].u_processing_element/U1328/CO (FA_X1)         0.0854     1.1945 f
+  g_pe[1].u_processing_element/U1327/CO (FA_X1)         0.0978     1.2923 f
+  g_pe[1].u_processing_element/U250/CO (FA_X1)          0.0950     1.3873 f
+  g_pe[1].u_processing_element/U1321/ZN (NAND2_X1)      0.0305     1.4179 r
+  g_pe[1].u_processing_element/U1323/ZN (NAND2_X1)      0.0262     1.4441 f
+  g_pe[1].u_processing_element/U1326/CO (FA_X1)         0.0854     1.5295 f
+  g_pe[1].u_processing_element/U1325/CO (FA_X1)         0.0876     1.6170 f
+  g_pe[1].u_processing_element/U1324/CO (FA_X1)         0.0876     1.7046 f
+  g_pe[1].u_processing_element/U1338/CO (FA_X1)         0.0876     1.7922 f
+  g_pe[1].u_processing_element/U1339/CO (FA_X1)         0.0919     1.8840 f
+  g_pe[1].u_processing_element/U1343/Z (XOR2_X1)        0.0677     1.9517 f
+  g_pe[1].u_processing_element/clk_r_REG282_S1/D (DFF_X1)
+                                                        0.0069     1.9586 f
+  data arrival time                                                1.9586
+
+  clock clk (rise edge)                                 2.0000     2.0000
+  clock network delay (ideal)                           0.0000     2.0000
+  g_pe[1].u_processing_element/clk_r_REG282_S1/CK (DFF_X1)
+                                                        0.0000     2.0000 r
+  library setup time                                   -0.0412     1.9588
+  data required time                                               1.9588
+  --------------------------------------------------------------------------
+  data required time                                               1.9588
+  data arrival time                                               -1.9586
+  --------------------------------------------------------------------------
+  slack (MET)                                                      0.0001
+
+
+1

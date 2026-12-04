@@ -1,0 +1,64 @@
+ 
+****************************************
+Report : area
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Fri Dec  4 04:21:52 2026
+****************************************
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/kroybal/synth_runs/D0_dr_n4_2p0/synth/lib/NangateOpenCellLibrary.db)
+
+Number of ports:                          471
+Number of nets:                         18327
+Number of cells:                        15506
+Number of combinational cells:          14041
+Number of sequential cells:              1446
+Number of macros/black boxes:               0
+Number of buf/inv:                       1886
+Number of references:                      38
+
+Combinational area:              20313.888051
+Buf/Inv area:                     1057.084006
+Noncombinational area:            6881.951914
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (Wire load has zero net area)
+
+Total cell area:                 27195.839966
+Total area:                 undefined
+
+Hierarchical area distribution
+------------------------------
+
+                                  Global cell area            Local cell area
+                                  -------------------  ----------------------------- 
+Hierarchical cell                 Absolute    Percent  Combi-      Noncombi-  Black-
+                                  Total       Total    national    national   boxes   Design
+--------------------------------  ----------  -------  ----------  ---------  ------  -------------------------------------------
+top                               27195.8400    100.0    414.4280   489.4400  0.0000  top
+g_pe[0].u_processing_element       6549.7180     24.1   4886.9520  1659.3080  0.0000  processing_element_3
+g_pe[0].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_3_0
+g_pe[1].u_processing_element       6573.6580     24.2   5031.3900  1538.8100  0.0000  processing_element_2
+g_pe[1].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0_5
+g_pe[2].u_processing_element       6521.7880     24.0   4899.1880  1619.1420  0.0000  processing_element_1
+g_pe[2].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0_3
+g_pe[3].u_processing_element       6626.0600     24.4   5081.9300  1540.6720  0.0000  processing_element_0
+g_pe[3].u_processing_element/clk_gate_acc_q_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_processing_element_0_0
+u_buffer/clk_gate_select_q_reg        3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_buffer
+u_controller/clk_gate_cur_buf_reg[mema_offset]
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_3
+u_controller/clk_gate_cur_buf_reg[opcode]
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_2
+u_controller/clk_gate_hold_reg        3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_1
+u_controller/clk_gate_remaining_reg
+                                      3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_4
+u_controller/clk_gate_state_reg       3.4580      0.0      0.0000     3.4580  0.0000  SNPS_CLOCK_GATE_HIGH_controller_0
+--------------------------------  ----------  -------  ----------  ---------  ------  -------------------------------------------
+Total                                                  20313.8881  6881.9519  0.0000
+
+1

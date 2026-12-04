@@ -65,8 +65,8 @@ module processing_element(
     localparam int PE_LATENCY   = 2 + PE_MID_STAGE;
     localparam int PE_USE_DW_TREE = 1;            // S1 compressor: 1 = DesignWare DW02_tree, 0 = hand-written
 
-    logic [`PE_ACCUMULATION_BITWIDTH-1:0] acc_q, acc_d;
-    logic [`PE_OUTPUT_BITWIDTH-1:0]       out_q, out_d;
+    logic [`PE_ACCUMULATION_BITWIDTH-1:0] acc_q;
+    logic [`PE_OUTPUT_BITWIDTH-1:0]       out_q;
     assign vector_output = out_q;
 
     // ------------------------------------------------------------------
@@ -80,10 +80,19 @@ module processing_element(
         if (rst_n == 1'b0) valid_m <= 1'b0;
         else               valid_m <= pe_inst_valid;
     end
+    // Load enables (exposed for clock gating). inst_m loads on every valid
+    // cycle; the operands load only for the two instructions that read
+    // them (MAC reads A and B, PASS reads A). Every later use of inst_m is
+    // qualified by valid_m, and stale operands only reach products that no
+    // instruction uses.
+    logic in_en, opnd_en;
+    assign in_en   = pe_inst_valid;
+    assign opnd_en = pe_inst_valid && (pe_inst.opcode == `PE_MAC_OPCODE)
+                     && ((pe_inst.value == `PE_MAC_VALUE) || (pe_inst.value == `PE_PASS_VALUE));
     always_ff @(posedge clk) begin
-        inst_m <= pe_inst;
-        a_m    <= vector_input;
-        b_m    <= matrix_input;
+        if (in_en)   inst_m <= pe_inst;
+        if (opnd_en) a_m    <= vector_input;
+        if (opnd_en) b_m    <= matrix_input;
     end
 
     // ------------------------------------------------------------------
@@ -267,14 +276,26 @@ module processing_element(
         else               {act_mac, act_pass, act_out, act_clr, act_rnd} <=
                            {act_mac_b, act_pass_b, act_out_b, act_clr_b, act_rnd_b};
     end
+    // Load enables (exposed for clock gating):
+    //   mode and shift: every valid instruction (only valid ones use them)
+    //   a_e: PASS only (its only reader)
+    //   ps_q, pc_q: MAC (the product) and RND (zero). So the product
+    //   registers are 0 during every RND, and the RND increment can be ORed
+    //   into the adder operand instead of selected with a 128-bit mux.
+    logic prod_en;
+    assign prod_en = act_mac_b | act_rnd_b;
     always_ff @(posedge clk) begin
-        is8    <= is8_b;
-        is16   <= is16_b;
-        is32   <= ~is8_b & ~is16_b;
-        rnd_s  <= inst_b.value;
-        a_e    <= a_b;
-        ps_q   <= prod_s;
-        pc_q   <= prod_c;
+        if (valid_b) begin
+            is8    <= is8_b;
+            is16   <= is16_b;
+            is32   <= ~is8_b & ~is16_b;
+            rnd_s  <= inst_b.value;
+        end
+        if (act_pass_b) a_e  <= a_b;
+        if (prod_en) begin
+            ps_q   <= act_mac_b ? prod_s : 64'd0;
+            pc_q   <= act_mac_b ? prod_c : 64'd0;
+        end
     end
 
     // ------------------------------------------------------------------
@@ -282,10 +303,14 @@ module processing_element(
     //   rnd_cnt: shifts done so far in the current RND
     //   rnd_r  : per lane, the bit shifted out by the latest shift (round bit)
     //   rnd_st : per lane, OR of all bits shifted out before it (sticky)
-    // All three are 0 whenever no RND is in progress.
+    //   rnd_l  : per lane, the LSB of the accumulator after the latest shift
+    //            (bit 1 of the lane before it), so the final rounding step
+    //            reads only registers, not acc_q
+    // All four are 0 whenever no RND is in progress, so rnd_vec is 0 too.
     // ------------------------------------------------------------------
     logic [4:0] rnd_cnt, rnd_cnt_d;
-    logic [3:0] rnd_r, rnd_r_d, rnd_st, rnd_st_d;
+    logic [3:0] rnd_r, rnd_r_d, rnd_st, rnd_st_d, rnd_l, rnd_l_d;
+    logic [3:0] lane_lsb1;
     logic       rnd_final;
     logic [3:0] lane_lsb, rnd_inc;
     logic [63:0] acc_shr, rnd_vec;
@@ -296,17 +321,21 @@ module processing_element(
         // lane LSBs and a one-bit arithmetic right shift of every lane
         if (is8) begin
             lane_lsb = {acc_q[48], acc_q[32], acc_q[16], acc_q[0]};
+            lane_lsb1 = {acc_q[49], acc_q[33], acc_q[17], acc_q[1]};
             acc_shr  = {acc_q[63], acc_q[63:49], acc_q[47], acc_q[47:33],
                         acc_q[31], acc_q[31:17], acc_q[15], acc_q[15:1]};
         end else if (is16) begin
             lane_lsb = {2'b00, acc_q[32], acc_q[0]};
+            lane_lsb1 = {2'b00, acc_q[33], acc_q[1]};
             acc_shr  = {acc_q[63], acc_q[63:33], acc_q[31], acc_q[31:1]};
         end else begin
             lane_lsb = {3'b000, acc_q[0]};
+            lane_lsb1 = {3'b000, acc_q[1]};
             acc_shr  = {acc_q[63], acc_q[63:1]};
         end
         // round half to even: increment when round & (sticky | lsb of quotient)
-        rnd_inc = rnd_r & (rnd_st | lane_lsb);
+        // (rnd_l equals the current lane LSBs whenever rnd_r can be nonzero)
+        rnd_inc = rnd_r & (rnd_st | rnd_l);
         if (is8)       rnd_vec = {15'd0, rnd_inc[3], 15'd0, rnd_inc[2], 15'd0, rnd_inc[1], 15'd0, rnd_inc[0]};
         else if (is16) rnd_vec = {31'd0, rnd_inc[1], 31'd0, rnd_inc[0]};
         else           rnd_vec = {63'd0, rnd_inc[0]};
@@ -323,8 +352,8 @@ module processing_element(
     // ------------------------------------------------------------------
     logic [63:0] csa_b, csa_d, csa_s, csa_m, csa_c, add_sum;
     logic [66:0] add_xa, add_xb, add_xs;
-    assign csa_b   = act_rnd ? rnd_vec : ps_q;
-    assign csa_d   = act_rnd ? 64'd0   : pc_q;
+    assign csa_b   = ps_q | rnd_vec;   // ps_q = 0 in RND; rnd_vec = 0 outside RND
+    assign csa_d   = pc_q;
     assign csa_s   = acc_q ^ csa_b ^ csa_d;
     assign csa_m   = (acc_q & csa_b) | (acc_q & csa_d) | (csa_b & csa_d);
     always_comb begin
@@ -378,29 +407,32 @@ module processing_element(
     // ------------------------------------------------------------------
     // Execute. At most one act_* is set. NOP, undefined encodings and
     // invalid cycles hold all state. Only OUT and CLR change out_q.
+    // The next accumulator value is a one-hot AND-OR (the adder output is
+    // two gate levels from acc_q), and both registers have explicit load
+    // enables so clock gating replaces the hold path.
     // ------------------------------------------------------------------
+    logic        acc_en, out_en, sel_add, sel_shr;
+    logic [63:0] acc_nx;
+    logic [31:0] out_nx;
+    assign sel_add = act_mac | rnd_final;
+    assign sel_shr = act_rnd & ~rnd_final;
+    assign acc_en  = act_mac | act_pass | act_clr | act_rnd;
+    assign out_en  = act_out | act_clr;
+    assign acc_nx  = ({64{sel_add}}  & add_sum)
+                   | ({64{act_pass}} & pass_result)
+                   | ({64{sel_shr}}  & acc_shr);           // CLR: 0
+    assign out_nx  = {32{act_out}} & out_result;          // CLR: 0
+
     always_comb begin
-        acc_d     = acc_q;
-        out_d     = out_q;
         rnd_cnt_d = '0;
         rnd_r_d   = '0;
         rnd_st_d  = '0;
-        if (act_mac)  acc_d = add_sum;
-        if (act_pass) acc_d = pass_result;
-        if (act_out)  out_d = out_result;
-        if (act_clr) begin
-            acc_d = '0;
-            out_d = '0;
-        end
-        if (act_rnd) begin
-            if (rnd_final) begin
-                acc_d = add_sum;                  // q + rounding increment
-            end else begin
-                acc_d     = acc_shr;              // one more bit shifted out
-                rnd_cnt_d = rnd_cnt + 5'd1;
-                rnd_r_d   = lane_lsb;
-                rnd_st_d  = rnd_st | rnd_r;
-            end
+        rnd_l_d   = '0;
+        if (sel_shr) begin
+            rnd_cnt_d = rnd_cnt + 5'd1;
+            rnd_r_d   = lane_lsb;
+            rnd_st_d  = rnd_st | rnd_r;
+            rnd_l_d   = lane_lsb1;
         end
     end
 
@@ -414,12 +446,14 @@ module processing_element(
             rnd_cnt <= '0;
             rnd_r   <= '0;
             rnd_st  <= '0;
+            rnd_l   <= '0;
         end else begin
-            acc_q   <= acc_d;
-            out_q   <= out_d;
+            if (acc_en) acc_q <= acc_nx;
+            if (out_en) out_q <= out_nx;
             rnd_cnt <= rnd_cnt_d;
             rnd_r   <= rnd_r_d;
             rnd_st  <= rnd_st_d;
+            rnd_l   <= rnd_l_d;
         end
     end
 

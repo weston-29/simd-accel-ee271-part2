@@ -30,13 +30,13 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | D1 | Kai | C128 design + set_dont_retime | 128 | 2.0 | done | | | | does the ~5% power saving hold at 128 PEs? |
 | D2 | Kai | C128 design + set_dont_retime | 128 | 1.6 | done | | | | compare with D3: is the broadcast fixed? |
 | D3 | Kai | C128 design, no change (comparison run) | 128 | 1.6 | done | | | | baseline for D2 |
-| F4 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.55 | running | | | | just above F3 reached clock |
+| F4 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.55 | done | | | | just above F3 reached clock |
 | F5 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.6 | done | | | | safety margin |
 | F6 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.5 | done | | | | stretch |
 | F3b | Kai | F3 + dont_retime on mid register too | 128 | 1.4 | done | | | | keeps stage boundaries as written; vs F3 |
 | G1 | Kai | F3 design + guard band (clock 1.53, margin 0.13) | 128 | 1.53 | done | -0.0231 | 950,299 | | netlist meets ~1.553 ns |
 | G2 | Kai | F3 design + guard band (clock 1.55, margin 0.15) | 128 | 1.55 | done | -0.0031 | 950,299 | | identical netlist to G1; meets ~1.553 ns |
-| G3 | Kai | F3 design + guard band (clock 1.57, margin 0.17) | 128 | 1.57 | running | | | | same netlist as G1/G2 expected: +0.017 |
-| G4 | Kai | F3 design + guard band (clock 1.60, margin 0.20) | 128 | 1.6 | running | | | | safety margin |
-| G2i | Kai | G2 + incremental fix | 128 | 1.55 | running | | | | close G2 3 ps miss |
-| G64 | Kai | F3 design + guard band (clock 1.30, margin 0.15) | 64 | 1.3 | running | | | | only shot below FoM 100 |
+| G3 | Kai | F3 design + guard band (clock 1.57, margin 0.17) | 128 | 1.57 | done | | | | same netlist as G1/G2 expected: +0.017 |
+| G4 | Kai | F3 design + guard band (clock 1.60, margin 0.20) | 128 | 1.6 | done | | | | safety margin |
+| G2i | Kai | G2 + incremental fix | 128 | 1.55 | done | | | | close G2 3 ps miss |
+| G64 | Kai | F3 design + guard band (clock 1.30, margin 0.15) | 64 | 1.3 | done | | | | only shot below FoM 100 |

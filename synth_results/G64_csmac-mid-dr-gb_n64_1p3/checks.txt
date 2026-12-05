@@ -1,0 +1,8 @@
+set_clock_uncertainty -setup 0.15 [get_clocks $CLK]
+echo "DONT_RETIME: [sizeof_collection $pe_in_regs] PE input register cells"
+DONT_RETIME: 4736 PE input register cells
+set_dont_retime $pe_in_regs true
+compile_ultra -retime -gate_clock -timing_high_effort_script
+set_clock_uncertainty -setup 0 [get_clocks $CLK] 
+--- uncertainty in timing report:
+none (reported at the real clock)

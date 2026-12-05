@@ -1,0 +1,57 @@
+Information: Propagating switching activity (high effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+Warning: Design has unannotated black box outputs. (PWR-428)
+ 
+****************************************
+Report : power
+        -analysis_effort high
+Design : top
+Version: S-2021.06-SP5-4
+Date   : Fri Dec  4 20:32:07 2026
+****************************************
+
+
+Library(s) Used:
+
+    NangateOpenCellLibrary (File: /home/users/kroybal/synth_runs/G3_csmac-mid-dr-gb_n128_1p57/synth/lib/NangateOpenCellLibrary.db)
+
+
+Operating Conditions: typical   Library: NangateOpenCellLibrary
+Wire Load Model Mode: top
+
+Design        Wire Load Model            Library
+------------------------------------------------
+top                    1K_hvratio_1_4    NangateOpenCellLibrary
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000ff
+    Time Units = 1ns
+    Dynamic Power Units = 1uW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+  Cell Internal Power  = 381.2974 mW   (70%)
+  Net Switching Power  = 163.3944 mW   (30%)
+                         ---------
+Total Dynamic Power    = 544.6918 mW  (100%)
+
+Cell Leakage Power     =  19.2036 mW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000          255.6131            0.0000          255.6131  (   0.05%)
+clock_network    466.7516          387.1722        1.2439e+04          866.3630  (   0.15%)
+register       2.3512e+05        2.2806e+04        5.5815e+06        2.6351e+05  (  46.73%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational  1.4569e+05        1.3994e+05        1.3610e+07        2.9925e+05  (  53.07%)
+--------------------------------------------------------------------------------------------------
+Total          3.8128e+05 uW     1.6339e+05 uW     1.9204e+07 nW     5.6388e+05 uW
+1

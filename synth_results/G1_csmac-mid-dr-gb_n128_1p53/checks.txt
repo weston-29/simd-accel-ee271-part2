@@ -1,0 +1,6 @@
+set_clock_uncertainty -setup 0.13 [get_clocks $CLK]
+echo "DONT_RETIME: [sizeof_collection $pe_in_regs] PE input register cells"
+DONT_RETIME: 9472 PE input register cells
+set_dont_retime $pe_in_regs true
+  Clock correction = 0.26 (clock-to-Q delay = 0.09, setup = 0.04, uncertainty = 0.13)
+set_clock_uncertainty -setup 0 [get_clocks $CLK] 

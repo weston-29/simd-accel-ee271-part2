@@ -122,7 +122,7 @@ module buffer (
     // therefore does not rely on the compiler following each WRITE with a
     // CLR / memory NOP (which it does).
     // ---------------------------------------------------------------
-    localparam int PE_PIPE_STAGES = 2;
+    localparam int PE_PIPE_STAGES = 3;
 
     logic [PE_PIPE_STAGES-1:0]                                write_pipe;
     logic [`BUF_MEMA_OFFSET_BITWIDTH-1:0]                     write_addr_pipe [PE_PIPE_STAGES];

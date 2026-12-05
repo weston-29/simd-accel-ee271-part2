@@ -49,6 +49,7 @@ link
 set CLK  "clk"
 set RST  "rst_n"
 create_clock $CLK -period $CLK_PERIOD
+set_clock_uncertainty -setup 0.15 [get_clocks $CLK]
 set_wire_load_model -name 1K_hvratio_1_4
 set_wire_load_mode top
 set_max_fanout 4.0 [get_ports "*" -filter {@port_direction != out} ]
@@ -72,10 +73,13 @@ echo "DONT_RETIME: [sizeof_collection $pe_in_regs] PE input register cells"
 set_dont_retime $pe_in_regs true
 set_clock_gating_style -sequential_cell latch -positive_edge_logic integrated -minimum_bitwidth 4
 compile_ultra -retime -gate_clock -timing_high_effort_script
+set compile_delete_unloaded_sequential_cells false
+compile_ultra -incremental
 
 
 ##########################
-# Generate Reports 
+# Generate Reports (timing margin removed: report at the real clock)
+set_clock_uncertainty -setup 0 [get_clocks $CLK] 
 ##########################
 redirect "reports/design_report" { report_design }
 check_design

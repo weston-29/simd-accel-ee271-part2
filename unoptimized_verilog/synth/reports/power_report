@@ -8,13 +8,13 @@ Report : power
         -analysis_effort high
 Design : top
 Version: S-2021.06-SP5-4
-Date   : Fri Dec  4 09:40:28 2026
+Date   : Fri Dec  4 21:11:05 2026
 ****************************************
 
 
 Library(s) Used:
 
-    NangateOpenCellLibrary (File: /home/users/kroybal/synth_runs/D1_dr_n128_2p0/synth/lib/NangateOpenCellLibrary.db)
+    NangateOpenCellLibrary (File: /home/users/kroybal/synth_runs/G2i_csmac-mid-dr-gb_n128_1p55_incr/synth/lib/NangateOpenCellLibrary.db)
 
 
 Operating Conditions: typical   Library: NangateOpenCellLibrary
@@ -34,12 +34,12 @@ Power-specific unit information :
     Leakage Power Units = 1nW
 
 
-  Cell Internal Power  = 238.5274 mW   (63%)
-  Net Switching Power  = 137.1254 mW   (37%)
+  Cell Internal Power  = 390.5153 mW   (69%)
+  Net Switching Power  = 172.1072 mW   (31%)
                          ---------
-Total Dynamic Power    = 375.6527 mW  (100%)
+Total Dynamic Power    = 562.6224 mW  (100%)
 
-Cell Leakage Power     =  17.3150 mW
+Cell Leakage Power     =  19.4860 mW
 
 
                  Internal         Switching           Leakage            Total
@@ -47,11 +47,11 @@ Power Group      Power            Power               Power              Power  
 --------------------------------------------------------------------------------------------------
 io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
 memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
-black_box          0.0000          200.6562            0.0000          200.6562  (   0.05%)
-clock_network    371.0347          298.3159        1.2596e+04          681.9465  (   0.17%)
-register       1.0503e+05        1.0833e+04        3.3601e+06        1.1922e+05  (  30.34%)
+black_box          0.0000          258.9117            0.0000          258.9117  (   0.04%)
+clock_network    470.2975          393.6688        1.2224e+04          876.1907  (   0.15%)
+register       2.3825e+05        2.2605e+04        5.5689e+06        2.6642e+05  (  45.77%)
 sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
-combinational  1.3311e+05        1.2578e+05        1.3942e+07        2.7283e+05  (  69.43%)
+combinational  1.5178e+05        1.4884e+05        1.3905e+07        3.1452e+05  (  54.03%)
 --------------------------------------------------------------------------------------------------
-Total          2.3851e+05 uW     1.3711e+05 uW     1.7315e+07 nW     3.9294e+05 uW
+Total          3.9049e+05 uW     1.7210e+05 uW     1.9486e+07 nW     5.8207e+05 uW
 1

@@ -3,7 +3,7 @@
 VG=ivd-gv --pe_count 128
 
 # Parameters to Run Synthesis With
-CLK_PERIOD=2.000;   # Target Clock Period (ns)
+CLK_PERIOD=1.55;   # Target Clock Period (ns)
 TARGET_AREA=150000; # Target Area (um^2)
 DESIGN_TARGET=top;  # Design Name
 

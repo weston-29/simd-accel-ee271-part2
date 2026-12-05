@@ -66,7 +66,12 @@ set_dont_touch_network $RST
 # Synthesize Design (Optimize for Timing)
 ##########################################
 set_optimize_registers true -design ${DESIGN_TARGET}
-compile_ultra -retime -timing_high_effort_script
+# Keep each PE's input register in the PE (don't let retiming pull it to the top level)
+set pe_in_regs [get_cells -hierarchical -filter "full_name =~ *u_processing_element/a_m_reg* || full_name =~ *u_processing_element/b_m_reg* || full_name =~ *u_processing_element/inst_m_reg* || full_name =~ *u_processing_element/valid_m_reg*"]
+echo "DONT_RETIME: [sizeof_collection $pe_in_regs] PE input register cells"
+set_dont_retime $pe_in_regs true
+set_clock_gating_style -sequential_cell latch -positive_edge_logic integrated -minimum_bitwidth 4
+compile_ultra -retime -gate_clock -timing_high_effort_script
 
 
 ##########################
@@ -85,6 +90,7 @@ report_timing
 redirect "reports/timing_report_maxsm" { report_timing -significant_digits 4 }
 report_qor
 redirect "reports/qor_report" { report_qor }
+redirect "reports/clock_gating_report" { report_clock_gating }
 check_error
 redirect "reports/error_checking_report" { check_error }
 

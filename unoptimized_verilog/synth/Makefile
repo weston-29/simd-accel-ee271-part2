@@ -1,6 +1,6 @@
 
 # Tools
-VG=ivd-gv
+VG=ivd-gv --pe_count 128
 
 # Parameters to Run Synthesis With
 CLK_PERIOD=2.000;   # Target Clock Period (ns)

@@ -3,7 +3,7 @@
 Report : qor
 Design : top
 Version: S-2021.06-SP5-4
-Date   : Fri Nov 20 09:50:16 2026
+Date   : Fri Dec  4 09:40:49 2026
 ****************************************
 
 
@@ -23,53 +23,54 @@ Date   : Fri Nov 20 09:50:16 2026
 
   Cell Count
   -----------------------------------
-  Hierarchical Cell Count:          0
-  Hierarchical Port Count:          0
-  Leaf Cell Count:             114132
-  Buf/Inv Cell Count:           11783
-  Buf Cell Count:                1692
-  Inv Cell Count:               10091
+  Hierarchical Cell Count:        262
+  Hierarchical Port Count:      14226
+  Leaf Cell Count:             495103
+  Buf/Inv Cell Count:           59722
+  Buf Cell Count:                5356
+  Inv Cell Count:               54366
   CT Buf/Inv Cell Count:            0
-  Combinational Cell Count:    105310
-  Sequential Cell Count:         8822
+  Combinational Cell Count:    452992
+  Sequential Cell Count:        42111
   Macro Count:                      0
   -----------------------------------
 
 
   Area
   -----------------------------------
-  Combinational Area:   168144.452585
-  Noncombinational Area: 46937.829513
-  Buf/Inv Area:           7105.658014
-  Total Buffer Area:          1538.81
-  Total Inverter Area:        5566.85
+  Combinational Area:   644316.107297
+  Noncombinational Area:
+                        199408.492836
+  Buf/Inv Area:          33659.640163
+  Total Buffer Area:          4446.72
+  Total Inverter Area:       29212.92
   Macro/Black Box Area:      0.000000
   Net Area:                  0.000000
   -----------------------------------
-  Cell Area:            215082.282098
-  Design Area:          215082.282098
+  Cell Area:            843724.600134
+  Design Area:          843724.600134
 
 
   Design Rules
   -----------------------------------
-  Total Number of Nets:        131164
-  Nets With Violations:            24
+  Total Number of Nets:        569656
+  Nets With Violations:            33
   Max Trans Violations:             0
-  Max Cap Violations:              23
+  Max Cap Violations:              32
   Max Fanout Violations:            1
   -----------------------------------
 
 
-  Hostname: caddy04.stanford.edu
+  Hostname: caddy11.stanford.edu
 
   Compile CPU Statistics
   -----------------------------------------
-  Resource Sharing:                16211.36
-  Logic Optimization:              16027.88
-  Mapping Optimization:            32528.00
+  Resource Sharing:                 7407.72
+  Logic Optimization:               3578.08
+  Mapping Optimization:            188387.12
   -----------------------------------------
-  Overall Compile Time:            68822.12
-  Overall Compile Wall Clock Time: 14163.65
+  Overall Compile Time:            203982.31
+  Overall Compile Wall Clock Time: 18699.54
 
   --------------------------------------------------------------------
 

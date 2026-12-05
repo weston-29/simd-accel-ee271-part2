@@ -36,3 +36,7 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | F3b | Kai | F3 + dont_retime on mid register too | 128 | 1.4 | done | | | | keeps stage boundaries as written; vs F3 |
 | G1 | Kai | F3 design + guard band (clock 1.53, margin 0.13) | 128 | 1.53 | done | -0.0231 | 950,299 | | netlist meets ~1.553 ns |
 | G2 | Kai | F3 design + guard band (clock 1.55, margin 0.15) | 128 | 1.55 | done | -0.0031 | 950,299 | | identical netlist to G1; meets ~1.553 ns |
+| G3 | Kai | F3 design + guard band (clock 1.57, margin 0.17) | 128 | 1.57 | running | | | | same netlist as G1/G2 expected: +0.017 |
+| G4 | Kai | F3 design + guard band (clock 1.60, margin 0.20) | 128 | 1.6 | running | | | | safety margin |
+| G2i | Kai | G2 + incremental fix | 128 | 1.55 | running | | | | close G2 3 ps miss |
+| G64 | Kai | F3 design + guard band (clock 1.30, margin 0.15) | 64 | 1.3 | running | | | | only shot below FoM 100 |

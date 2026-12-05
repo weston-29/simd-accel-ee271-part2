@@ -35,3 +35,4 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | F6 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.5 | done | | | | stretch |
 | F3b | Kai | F3 + dont_retime on mid register too | 128 | 1.4 | done | | | | keeps stage boundaries as written; vs F3 |
 | G1 | Kai | F3 design + guard band (clock 1.53, margin 0.13) | 128 | 1.53 | done | -0.0231 | 950,299 | | netlist meets ~1.553 ns |
+| G2 | Kai | F3 design + guard band (clock 1.55, margin 0.15) | 128 | 1.55 | done | -0.0031 | 950,299 | | identical netlist to G1; meets ~1.553 ns |

@@ -40,3 +40,4 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | G4 | Kai | F3 design + guard band (clock 1.60, margin 0.20) | 128 | 1.6 | done | | | | safety margin |
 | G2i | Kai | G2 + incremental fix | 128 | 1.55 | done | | | | close G2 3 ps miss |
 | G64 | Kai | F3 design + guard band (clock 1.30, margin 0.15) | 64 | 1.3 | done | | | | only shot below FoM 100 |
+| G6 | Kai | G2i at 1.48 ns (margin 0.08, effective 1.40) + incremental | 128 | 1.48 | done | +0.0063 (MET) | 956,092 | | same netlist as G2i; FoM ~99.6 |

@@ -1,0 +1,9 @@
+]633;E;grep --color=auto -iE "DONT_RETIME|^compile_ultra|set_clock_uncertainty|^Error" ~/synth_runs/$R/synth/compile.log;fd3d70f7-82f0-48d3-8033-2dc759adfd65]633;Cset_clock_uncertainty -setup 0.08 [get_clocks $CLK]
+echo "DONT_RETIME: [sizeof_collection $pe_in_regs] PE input register cells"
+DONT_RETIME: 9472 PE input register cells
+set_dont_retime $pe_in_regs true
+compile_ultra -retime -gate_clock -timing_high_effort_script
+compile_ultra -incremental
+set_clock_uncertainty -setup 0 [get_clocks $CLK] 
+--- uncertainty in timing report:
+none (reported at the real clock)

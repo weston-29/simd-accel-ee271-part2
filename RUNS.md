@@ -31,6 +31,6 @@ Add a line BEFORE starting a run (status: running); fill in results when it fini
 | D2 | Kai | C128 design + set_dont_retime | 128 | 1.6 | done | | | | compare with D3: is the broadcast fixed? |
 | D3 | Kai | C128 design, no change (comparison run) | 128 | 1.6 | done | | | | baseline for D2 |
 | F4 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.55 | running | | | | just above F3 reached clock |
-| F5 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.6 | running | | | | safety margin |
-| F6 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.5 | running | | | | stretch |
-| F3b | Kai | F3 + dont_retime on mid register too | 128 | 1.4 | running | | | | keeps stage boundaries as written; vs F3 |
+| F5 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.6 | done | | | | safety margin |
+| F6 | Kai | carry-save MAC + mid register + dont_retime (input) | 128 | 1.5 | done | | | | stretch |
+| F3b | Kai | F3 + dont_retime on mid register too | 128 | 1.4 | done | | | | keeps stage boundaries as written; vs F3 |

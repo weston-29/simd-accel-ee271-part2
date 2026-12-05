@@ -1,0 +1,6 @@
+echo "DONT_RETIME_IN: [sizeof_collection $pe_in_regs] cells"
+DONT_RETIME_IN: 9472 cells
+echo "DONT_RETIME_MID: [sizeof_collection $pe_mid_regs] cells"
+DONT_RETIME_MID: 23936 cells
+set_dont_retime $pe_in_regs true
+set_dont_retime $pe_mid_regs true
